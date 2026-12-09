@@ -1,0 +1,42 @@
+/* 분석 서비스 정보 입력 (svc-editor.js). [파트너 인증]·[분석 서비스 정보] 공통. 표(.tbl .field .flabel .fbody .inp)는 각 화면 스타일 */
+.svc-ed .card-head .cnt { margin-left:6px; color:var(--teal-600); }
+.svc-ed .card-head .fold-all { margin-left:auto; } /* 모두 펼치기·복사·삭제 = button_text Type=text XS (링크형은 링크가 있을 때만, 2026-11-02) */
+.svc-ed form { display:flex; flex-direction:column; gap:20px; }
+.svc-ed .items { display:flex; flex-direction:column; gap:20px; }
+.svc-ed .item-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.svc-ed .item-head b { font-size:15px; font-weight:600; line-height:22px; }
+.svc-ed .item-head .tg { display:flex; align-items:center; gap:6px; min-width:0; text-align:left; font:inherit; color:inherit; text-decoration:none; }
+.svc-ed .item-head .tg img { width:20px; height:20px; flex:none; transition:transform .15s; }
+.svc-ed .item.fold .item-head .tg img { transform:rotate(-90deg); }
+.svc-ed .item-head .tg:hover b { color:var(--teal-700); }
+.svc-ed .item-head .acts { display:flex; align-items:center; gap:12px; }
+.svc-ed .item .sum { padding:12px 14px; border-top:2px solid #000; border-bottom:1px solid var(--gray-200); font-size:13px; line-height:20px; color:var(--gray-600); cursor:pointer; }
+.svc-ed .item .sum b { font-weight:600; color:#000; }
+.svc-ed .item .item-act { display:flex; justify-content:flex-end; padding:16px 0 8px; } /* 서비스마다 [저장] */
+.svc-ed .inp.etc { width:100%; max-width:300px; }
+.svc-ed .inp.day { width:72px; text-align:center; }
+.svc-ed .inp.ta { width:100%; max-width:none; height:auto; padding:10px 12px; resize:vertical; font:inherit; font-size:14px; }
+.svc-ed .days { display:flex; align-items:center; gap:8px; font-size:14px; }
+/* 체크박스 · 라디오 (프로젝트 의뢰 폼 .opts와 동일, checkbox_item S20) */
+.svc-ed .opts { display:flex; flex-wrap:wrap; column-gap:12px; row-gap:12px; padding:6px 0; }
+.svc-ed .opts .ogrp { flex-basis:100%; margin:8px 0 -8px; font-size:13px; font-weight:600; line-height:16px; color:var(--gray-500); } /* 선택지 큰 범주 (바이오의약품·ADC 분석 항목) */
+.svc-ed .opts .ogrp:not(:first-child) { margin-top:4px; padding-top:12px; border-top:1px solid var(--gray-200); } /* 범주 사이 구분선 */
+.svc-ed .opts label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
+.svc-ed .opts input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(../auth/checkbox-off.svg) center/contain no-repeat; }
+.svc-ed .opts input:checked { background-image:url(../auth/checkbox-on.svg); }
+.svc-ed .opts input[type=radio] { border-radius:50%; background:#fff; border:1.5px solid var(--gray-300); }
+.svc-ed .opts input[type=radio]:checked { border:0; background:var(--teal-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+.svc-ed .opts input:focus-visible { outline:2px solid var(--teal-600); outline-offset:2px; }
+.svc-ed .add { align-self:flex-start; }
+.svc-ed .sec { padding:14px 0 6px; font-size:13px; font-weight:600; line-height:18px; color:#000; border-bottom:1px solid var(--gray-200); }
+.svc-ed .flabel { flex-wrap:wrap; gap:4px 6px; }
+.svc-ed .field.err .flabel { color:var(--red-600); }
+.svc-ed .field.err .fbody { box-shadow:inset 3px 0 0 var(--red-600); }
+@media (max-width:640px) {
+  /* 2026-11-12 서비스명이 길면 배지가 두 줄로 깨지고 [복사][삭제]가 밀려서: 배지는 한 줄 그대로 다음 줄로, 버튼은 고정 */
+  .svc-ed .item-head { align-items:flex-start; gap:8px; }
+  .svc-ed .item-head .tg { flex-wrap:wrap; row-gap:4px; position:relative; padding-left:26px; }
+  .svc-ed .item-head .tg img { position:absolute; left:0; top:1px; } /* 줄바꿈된 배지가 제목 시작선에 맞게 */
+  .svc-ed .item-head .tg .op-vchip { white-space:nowrap; }
+  .svc-ed .item-head .acts { flex:none; min-height:22px; }
+}

@@ -9,9 +9,9 @@
      카드: Project-list (974:7938) · Project-card Type=card (147:1266)
      B안: Find Projects2-list (831:3469) · Find Projects2-grid (977:9070) — 오른쪽을 흰 박스 하나로 묶고 행을 구분선으로 나열. 기존 목록형(A안)은 ?list=a 로 비교. 그리드형은 구분선 격자가 기본, 박스 안 카드형은 ?grid=a 로 비교 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261116c">
-<script src="assets/common/site.js?v=20261117a"></script>
+<script src="assets/common/site.js?v=20261209a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261123e"></script>
+<script src="assets/common/mypage.js?v=20261209a"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <style>
@@ -372,7 +372,7 @@
   }
   // 비공개 프로젝트(가려진 카드): 미인증 분석파트너에게도 잠긴 견적서 작성 버튼 → 누르면 인증 안내 팝업(비공개 프로젝트 열람 안내 포함)
   function lockedBtn(x) { return PARTNER && x.open ? LOCKED : ''; }
-  // 가려진 비공개 카드도 hover + 클릭: 미인증 분석파트너(메일 미인증 포함)는 인증 안내 팝업, 클라이언트·비로그인은 안내 토스트
+  // 가려진 비공개 카드도 hover + 클릭: 미인증 분석파트너는 인증 안내 팝업, 클라이언트·비로그인은 안내 토스트
   var GATE = ' gate" role="button" tabindex="0" ' + (PARTNER ? 'data-quote-locked aria-label="비공개 프로젝트 · 파트너 인증 후 열람할 수 있습니다' : 'data-priv-toast aria-label="비공개 프로젝트 · 인증된 분석파트너만 볼 수 있습니다');
   var PRIV_MSG = '비공개 프로젝트는 인증된 분석파트너만 볼 수 있습니다.';
   function listCard(x) {
@@ -425,7 +425,7 @@
 
   // 예상금액 필터는 분석파트너·컨설턴트만 (클라이언트·비로그인은 다른 프로젝트 가격을 볼 수 없음)
   // 예상금액 필터: 금액을 볼 수 있는 컨설턴트·인증 분석파트너만 사용
-  // 미인증 분석파트너(메일 미인증 포함)는 잠금으로 보여 주고 누르면 인증 안내 팝업, 클라이언트·비로그인은 숨김
+  // 미인증 분석파트너는 잠금으로 보여 주고 누르면 인증 안내 팝업, 클라이언트·비로그인은 숨김
   if (OP.isPartner() && !OP.partnerVerified()) {
     var lg = document.getElementById('priceGroup');
     lg.classList.add('locked'); lg.setAttribute('role', 'button'); lg.tabIndex = 0; lg.setAttribute('aria-label', '예상금액 필터 · 파트너 인증 후 이용할 수 있습니다');

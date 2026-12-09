@@ -31,7 +31,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
     ['alarm', '알림', 'mypage-alarm.html'], // 알림은 묶지 않고 최상위에 (안 읽은 수가 항상 보이게)
     ['account', '내 정보 관리', 'mypage-account.html', null, 'me'],
     ['verify', '파트너 인증', 'mypage-verify.html', ['partner'], 'me'],
-    ['service', '분석 서비스 정보', 'mypage-service.html', ['partner'], 'me'],
+    ['service', '분석 서비스 정보', 'mypage-service.html', ['partner'], 'me', function () { return OP.partnerVerified(); }], // 2026-12-09: 인증 후에만 보임 (인증 전에는 파트너 인증 화면에서 입력)
     ['clients', '클라이언트 관리', 'mypage-clients.html', ['admin'], 'mgmt'],
     ['partners', '분석파트너 관리', 'mypage-partners.html', ['admin'], 'mgmt'], // 파트너 인증 검토 (인증 완료 / 재제출 요청)
     ['admin', '관리자 페이지', '#', ['admin']], // 백오피스 연결은 나중에 (누르면 '준비 중' 안내만). 화면 예시는 admin.html에 따로 있음
@@ -152,18 +152,18 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
         var pa = OP.account(ses.email) || {};
         if (pa.bizAsk && !pa.verified) L.push({ id: 'pv-ask-' + pa.bizAsk.at, k: '사업자등록증재제출요청', cat: 'project', at: pa.bizAsk.at, t: '파트너 인증을 위해 사업자등록증을 다시 제출해주세요.', sub: '사유: ' + pa.bizAsk.note, href: 'mypage-verify.html' });
         var sa = OP.flow && OP.flow.svcAsked(ses.email);
-        if (sa) L.push({ id: 'svc-ask-' + sa, k: '분석서비스정보요청', cat: 'project', at: sa, t: '분석 서비스 정보를 입력해주세요.', sub: '견적 확인과 프로젝트 매칭에 활용됩니다. 회원정보 > 분석 서비스 정보에서 입력할 수 있습니다.', href: 'mypage-service.html' });
+        if (sa) L.push({ id: 'svc-ask-' + sa, k: '분석서비스정보요청', cat: 'project', at: sa, t: '분석 서비스 정보를 입력해주세요.', sub: '견적 확인과 프로젝트 매칭에 활용됩니다. 회원정보 > ' + (OP.partnerVerified() ? '분석 서비스 정보' : '파트너 인증') + '에서 입력할 수 있습니다.', href: OP.partnerVerified() ? 'mypage-service.html' : 'mypage-verify.html#svc' });
         if (OP.partnerVerified() && pa.bizOkAt) L.push({ id: 'pv-ok-' + pa.bizOkAt, k: '파트너인증', cat: 'project', at: pa.bizOkAt, t: '파트너 인증이 완료되었습니다. 견적서 작성과 비공개 프로젝트 열람이 가능합니다.', href: 'mypage-verify.html' });
       }
-      // 파트너 인증 검토 요청 (컨설턴트): 분석파트너가 '검토 중'에 들어갈 때 (사업자등록증 저장 · 메일 인증 완료 · 재제출)
+      // 파트너 인증 검토 요청 (컨설턴트): 분석파트너가 '검토 중'에 들어갈 때 (사업자등록증 저장 · 재제출)
       if (adm && OP.flow) {
         var PR = {}; try { PR = JSON.parse(localStorage.getItem('op.partnerReview') || '{}'); } catch (e) {}
         OP.flow.PARTNERS.forEach(function (p) {
           var h = 'mypage-partners.html?key=' + encodeURIComponent(p.key), at, re = false, org = p.org;
           if (p.login) { // 로그인 가능한 데모 분석파트너: 계정 값 기준
             var a = OP.account(p.key) || {};
-            if (a.verified || a.bizAsk || !a.bizDoc || a.mailOk === false) return;
-            at = Math.max(a.bizAt || 0, a.mailOkAt || 0) || new Date(2026, 9, 8).getTime(); re = !!a.bizReAt && a.bizReAt === a.bizAt; org = a.org || org;
+            if (a.verified || a.bizAsk || !a.bizDoc) return;
+            at = a.bizAt || new Date(2026, 9, 8).getTime(); re = !!a.bizReAt && a.bizReAt === a.bizAt; org = a.org || org;
           } else { // 가상 파트너: 미인증(새봄랩)은 검토 중으로 시작
             if (p.verified || (PR[p.key] && PR[p.key].st && PR[p.key].st !== 'review')) return;
             at = new Date(2026, 9, 8, 10, 0).getTime();
@@ -346,7 +346,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
       };
       // 접은 묶음: 마이페이지 안에서 이동하는 동안만 유지 (계정 전환·마이페이지 밖으로 나가면 site.js가 지워서 다시 모두 펼침)
       var fold = {}; try { fold = JSON.parse(sessionStorage.getItem('op.menuFold') || '{}'); } catch (e) {}
-      var mine = MENU.filter(function (m) { return !m[3] || m[3].indexOf(s.role) > -1; }), done = {}, html = '';
+      var mine = MENU.filter(function (m) { return (!m[3] || m[3].indexOf(s.role) > -1) && (!m[5] || m[5]()); }), done = {}, html = '';
       mine.forEach(function (m) {
         var g = m[4];
         if (!g) { html += link(m); return; }
@@ -360,8 +360,8 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
       side.innerHTML =
         '<div class="me"><img src="' + esc(acc.photo || 'assets/main/user-icon.svg?v=2') + '" alt="">' +
           '<span class="roles"><span class="role">' + esc(OP.ROLE_LABEL[s.role] || '') + '</span>' +
-            // 메일 인증 전: '메일 미인증'만 (분석파트너 기관 인증은 메일 인증 다음 단계), 메일 인증 후: 분석파트너만 기관 인증 여부
-            (!OP.mailVerified() && s.role !== 'admin' ? '<span class="op-vchip">메일 미인증</span>' : s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' : '') + '</span>' +
+            // 분석파트너만 기관 인증 여부
+            (s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' : '') + '</span>' +
           '<b>' + esc(name) + ' 님</b><span>(' + esc(s.email) + ')</span>' + (org ? '<span>' + esc(org) + '</span>' : '') + '</div>' +
         (HC ? '<button type="button" class="side-ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt=""><span><b>AI Agent</b><em>beta</em></span></button>' : '') + '<nav class="menu" aria-label="마이페이지 메뉴">' + html + '</nav>'; // AI Agent 버튼은 메뉴 위 (2026-10-23, 정식 진입점) · // 이름은 'AI Agent' (사이드 폭에 맞춰 2026-10-24 줄임) · 메뉴 → AI Agent (역할별 바로가기 버튼은 2026-10-23 뺌 — 클라이언트만 필요해서)
       if (HC) {
@@ -418,7 +418,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
       document.body.classList.add(dash ? 'mp-dash' : 'mp-sub');
       var ph = document.querySelector('.page-head .in');
       if (ph && !ph.querySelector('.m-head')) {
-        var tabs = MENU.filter(function (m) { return (dash || m[0] !== 'dash') && m[0] !== 'ai' && (!m[3] || m[3].indexOf(s.role) > -1); }).map(function (m) {
+        var tabs = MENU.filter(function (m) { return (dash || m[0] !== 'dash') && m[0] !== 'ai' && (!m[3] || m[3].indexOf(s.role) > -1) && (!m[5] || m[5]()); }).map(function (m) {
           var href = m[0] === 'project' && s.role === 'admin' ? 'mypage-request.html' : m[2];
           return '<a href="' + href + '"' + (m[2] === '#' ? ' data-soon="' + m[1] + '"' : '') + (m[0] === key ? ' class="on" aria-current="page"' : '') + '>' + m[1] + (side.querySelector('a[href="' + href + '"] .nb') ? NB : '') + '</a>';
         }).join('');

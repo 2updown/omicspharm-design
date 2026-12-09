@@ -11,10 +11,10 @@
      데모: 로그인 가능한 분석파트너(partner@omicspharm.test)는 계정 값(op.accounts)을, 가상 파트너는 op.partnerReview를 바꾼다 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261116c">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261126c">
-<script src="assets/common/site.js?v=20261117a"></script>
+<script src="assets/common/site.js?v=20261209a"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261123e"></script>
+<script src="assets/common/mypage.js?v=20261209a"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/manage.js?v=20261112a"></script>
 <style>
@@ -85,21 +85,21 @@
   var setRv = function (k, v) { var a = rv(); a[k] = v; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
   var T0 = new Date(2026, 9, 8).getTime();
 
-  // 상태: none(미제출) · mail(검토 대기: 메일 미인증) · review(검토 중) · ask(재제출 요청) · ok(인증 완료)
-  var LABEL = { none: '미제출', mail: '검토 대기', review: '검토 중', ask: '재제출 요청', ok: '인증 완료' };
-  var CLS = { none: 'wait', mail: 'wait', review: 'review', ask: 'ask', ok: 'ok' };
+  // 상태: none(미제출) · review(검토 중) · ask(재제출 요청) · ok(인증 완료)
+  var LABEL = { none: '미제출', review: '검토 중', ask: '재제출 요청', ok: '인증 완료' };
+  var CLS = { none: 'wait', review: 'review', ask: 'ask', ok: 'ok' };
   function list() {
     return F.PARTNERS.map(function (p, i) {
       var o = { key: p.key, org: p.org, name: p.name, mail: p.mail, tel: p.tel, svc: p.svc, at: T0 - 864e5 * (30 + i * 9), dept: ['분석팀', '연구소', 'Bio R&D센터', '오믹스분석팀', '분석서비스팀', '바이오분석실', '연구개발팀'][i % 7], job: '분석 서비스 담당', country: 'SOUTH KOREA' };
       if (p.login) { // 실제 로그인 가능한 데모 분석파트너: 계정 값 기준
         var a = OP.account(p.key) || {};
-        o.org = a.org || p.org; o.name = a.name || p.name; o.dept = a.dept || o.dept; o.tel = a.phone || p.tel; o.ceo = a.ceo; o.bizno = a.bizno; o.addr = [a.addr, a.addr2].filter(Boolean).join(' '); o.doc = a.bizDoc; o.mailOk = a.mailOk !== false;
+        o.org = a.org || p.org; o.name = a.name || p.name; o.dept = a.dept || o.dept; o.tel = a.phone || p.tel; o.ceo = a.ceo; o.bizno = a.bizno; o.addr = [a.addr, a.addr2].filter(Boolean).join(' '); o.doc = a.bizDoc;
         o.svc = (a.services || []).map(function (x) { return x.svc; }).filter(Boolean); if (!o.svc.length) o.svc = p.svc;
         o.ask = a.bizAsk || null; o.okAt = a.bizOkAt || (a.verified ? T0 - 864e5 * 20 : 0); o.real = true; o.at = a.bizAt || o.at;
-        o.st = a.verified && o.mailOk ? 'ok' : o.ask ? 'ask' : !o.doc ? 'none' : o.mailOk ? 'review' : 'mail';
+        o.st = a.verified ? 'ok' : o.ask ? 'ask' : !o.doc ? 'none' : 'review';
       } else { // 가상 파트너: 인증 파트너는 인증 완료, 미인증(새봄랩)은 검토 중으로 시작 + 컨설턴트 처리 기록(op.partnerReview)
         var r = rv()[p.key] || {};
-        o.ceo = '홍길동'; o.bizno = '000-00-00000'; o.addr = '서울특별시 강서구 마곡중앙로 00'; o.doc = '사업자등록증_' + p.org + '.pdf'; o.mailOk = true;
+        o.ceo = '홍길동'; o.bizno = '000-00-00000'; o.addr = '서울특별시 강서구 마곡중앙로 00'; o.doc = '사업자등록증_' + p.org + '.pdf';
         o.st = r.st || (p.verified ? 'ok' : 'review'); o.ask = r.st === 'ask' ? r.ask : null; o.okAt = r.okAt || (p.verified ? T0 - 864e5 * (60 + i * 5) : 0);
       }
       return o;
@@ -119,7 +119,7 @@
   // ── 목록 ──
   function drawList() {
     var L = list(), cur = qs.get('st') || 'all';
-    var TABS = [['all', '전체', null], ['review', '인증 검토', ['review']], ['ask', '재제출 요청', ['ask']], ['ok', '인증 완료', ['ok']], ['etc', '미제출·검토 대기', ['none', 'mail']]];
+    var TABS = [['all', '전체', null], ['review', '인증 검토', ['review']], ['ask', '재제출 요청', ['ask']], ['ok', '인증 완료', ['ok']], ['etc', '미제출', ['none']]];
     $('#card').innerHTML = '<div class="card-head"><h3>분석파트너 관리</h3></div><div class="mg-tabw"><div class="mg-tabs" id="chips" role="tablist"></div></div>' +
       '<div class="mg-filter"><select class="mg-sel" id="fSvc"><option value="">분석 서비스</option>' + OP.manage.SVCS.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select>' +
         '<select class="mg-sel" id="fOrg"><option value="">소속</option>' + L.map(function (o) { return '<option>' + esc(o.org) + '</option>'; }).join('') + '</select>' +
@@ -153,14 +153,13 @@
     var act = o.st === 'review'; // 검토 중일 때만 [인증 완료] [재제출 요청]
     var note = o.st === 'ask' ? '재제출 요청 ' + ymd(o.ask.at) + '\n사유: ' + o.ask.note + '\n분석파트너가 다시 올리면 알림으로 알려드립니다.'
       : o.st === 'ok' ? ymd(o.okAt) + '에 인증된 분석파트너입니다.'
-      : o.st === 'mail' ? '사업자등록증은 올렸지만 이메일 인증 전입니다. 이메일 인증을 마치면 인증 검토 목록에 올라옵니다.'
       : o.st === 'none' ? '사업자등록증을 아직 올리지 않았습니다.' : '';
     var row = function (l, v) { return '<div class="field"><div class="flabel">' + l + '</div><div class="fbody">' + v + '</div></div>'; };
     var kv = function (k, v) { return '<div class="k">' + k + '</div><div>' + v + '</div>'; };
     $('#card').innerHTML =
       '<div class="mg-head"><a href="mypage-partners.html" aria-label="목록으로"><img src="assets/detail/ic-caret-left.svg" alt=""></a><h3><em>' + esc(o.org) + '</em> 프로젝트 리스트</h3><span class="st ' + CLS[o.st] + '">' + LABEL[o.st] + '</span></div>' +
       '<p class="mg-sub">분석파트너 기본 정보</p>' +
-      '<div class="mg-info">' + kv('이메일', esc(o.mail || '-') + (o.mailOk ? '' : ' <span class="op-vchip">메일 미인증</span>')) + kv('소속', esc(o.org)) + kv('부서', esc(o.dept || '-')) + kv('연락처', esc(OP.manage.tel(o.tel))) + kv('담당업무', esc(o.job || '-')) + kv('국가', esc(o.country || '-')) + '</div>' +
+      '<div class="mg-info">' + kv('이메일', esc(o.mail || '-')) + kv('소속', esc(o.org)) + kv('부서', esc(o.dept || '-')) + kv('연락처', esc(OP.manage.tel(o.tel))) + kv('담당업무', esc(o.job || '-')) + kv('국가', esc(o.country || '-')) + '</div>' +
       '<p class="mg-sub">파트너 인증</p>' +
       '<div class="tbl">' +
         row('대표자명', esc(o.ceo || '-')) + row('사업자등록번호', esc(o.bizno || '-')) + row('주소', esc(o.addr || '-')) +
@@ -178,14 +177,14 @@
     if ($('#okBtn')) $('#okBtn').addEventListener('click', function () { okDo(o); });
     if ($('#askBtn')) $('#askBtn').addEventListener('click', function () { askDo(o); });
     if ($('#reset')) $('#reset').addEventListener('click', function () {
-      if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: null, mailOk: true, bizDoc: o.doc || '사업자등록증_' + o.org + '.pdf' });
+      if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: null, bizDoc: o.doc || '사업자등록증_' + o.org + '.pdf' });
       else setRv(o.key, { st: 'review' });
       OP.toast('인증 검토 중으로 되돌렸습니다.'); detail(o.key);
     });
   }
   function okDo(o) {
     OP.my.confirm(o.org + '을(를) 인증하시겠습니까?', '인증되면 견적서 작성·제출, 비공개 프로젝트 열람, 프로젝트 매칭·계약을 이용할 수 있고 분석파트너에게 알림이 갑니다.', '인증 완료', function () {
-      if (o.real) OP.saveAccount(o.key, { verified: true, bizAsk: null, bizOkAt: Date.now() });
+      if (o.real) OP.saveAccount(o.key, { verified: true, bizAsk: null, bizOkAt: Date.now(), svcOk: OP.svcRecord((OP.account(o.key) || {}).services) }); // 인증 때 분석 서비스 정보 기록
       else setRv(o.key, { st: 'ok', okAt: Date.now() });
       OP.toast(o.org + '을(를) 인증했습니다.'); detail(o.key);
     });

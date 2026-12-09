@@ -82,21 +82,23 @@
     // 클라이언트 전용 화면 진입 판단: 'ok' | 'login' | 'deny'
     /* 프로젝트 열람 권한: 비공개 프로젝트는 인증 분석파트너·컨설턴트만 열람. 클라이언트·비로그인·미인증 분석파트너는 불가 */
     // 분석파트너 인증 여부 (표시용. 관리자가 기관 정보 및 사업자등록증을 확인한 뒤 설정 — 가입 여부와 별도 관리)
-    partnerVerified: function (email) { var s = OP.session(); email = email || (s && s.email); var a = OP.account(email) || {}; return a.role === 'partner' && !!a.verified && a.mailOk !== false; }, // 파트너 인증은 메일 인증 후에만 (메일 미인증 + 인증 상태는 없음)
+    partnerVerified: function (email) { var s = OP.session(); email = email || (s && s.email); var a = OP.account(email) || {}; return a.role === 'partner' && !!a.verified; },
     // 미인증 분석파트너: 공개 프로젝트만 열람, 견적서 작성 불가 / 인증 분석파트너·컨설턴트: 비공개 열람
+    // 인증 때의 분석 서비스 정보 기록 (파트너 인증 화면에 '인증된 정보'로 보여 줌. 인증 후 수정은 [분석 서비스 정보]에서 하고 이 기록은 그대로)
+    svcRecord: function (list) { return { at: Date.now(), list: JSON.parse(JSON.stringify(list || [])) }; },
     canSeePrivate: function () { var s = OP.session(); return !!s && (s.role === 'admin' || OP.partnerVerified()); },
     canQuote: function () { return OP.partnerVerified(); },
     isPartner: function () { var s = OP.session(); return !!s && s.role === 'partner'; },
     // 미인증 분석파트너 안내: 사업자등록증을 아직 안 올렸으면 업로드 안내, 올렸으면 확인 중 안내
-    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizDoc ? (a.mailOk === false ? '이메일 인증을 완료하면 제출하신 사업자등록증 확인을 시작합니다.' : '제출하신 사업자등록증을 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.') : '사업자등록증을 올리면 OmicsPharm이 기관 정보 및 사업자등록증을 확인한 뒤 인증해 드립니다.'; },
+    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizDoc ? '제출하신 사업자등록증을 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.' : '사업자등록증을 올리면 OmicsPharm이 기관 정보 및 사업자등록증을 확인한 뒤 인증해 드립니다.'; },
     // 미인증 분석파트너가 견적서 작성을 누르면 띄우는 인증 안내 팝업 (위시켓 '프로젝트 지원이 처음이신가요?' 참고)
     // 필수: 기본 정보(가입 시) + 사업자등록증. 제공 분석 서비스는 선택이라 진행률에 넣지 않음 (견적 제출 후 컨설턴트가 입력 요청)
     verifyGate: function () {
       var old = document.querySelector('.op-gate'); if (old) old.remove();
       var s = OP.session(), a = (s && OP.account(s.email)) || {};
-      var mail = a.mailOk !== false, prof = a.profileDone !== false;
-      // 필수 3개(이메일 인증 · 파트너 정보 · 사업자등록증 인증) 중 완료 비율. 100%는 인증 완료라 팝업에는 0·33·67%만 보임
-      var pct = OP.partnerVerified() ? 100 : Math.round(((mail ? 1 : 0) + (prof ? 1 : 0)) / 3 * 100);
+      var prof = a.profileDone !== false;
+      // 필수 2개(파트너 정보 · 사업자등록증 인증) 중 완료 비율. 100%는 인증 완료라 팝업에는 0·50%만 보임 (2026-12-09 가입 메일 인증 없앰, 휴대폰 본인인증으로 대신)
+      var pct = OP.partnerVerified() ? 100 : Math.round((prof ? 1 : 0) / 2 * 100);
       var item = function (done, label, href, sub) {
         return done ? '<span class="gi done"><i class="ck"></i>' + label + (sub ? '<em>' + sub + '</em>' : '') + '</span>'
           : '<a class="gi" href="' + href + '"><i class="pl"></i>' + label + '<i class="go"></i></a>';
@@ -107,27 +109,24 @@
         '<h3 id="opGateT">파트너 인증을 위한<br>필수 정보를 등록해주세요</h3>' +
         '<p>인증이 완료되면 견적서 작성·제출, 비공개 프로젝트 열람,<br>프로젝트 매칭·계약을 이용할 수 있습니다.</p>' +
         '<div class="bar"><span class="gtip">인증 필수 정보 <b>' + pct + '%</b> 완료</span><span class="fill" style="width:' + pct + '%"></span></div>' +
-        '<div class="list">' + (mail ? item(true, '이메일 인증') : '<button type="button" class="gi" data-gate-mail><i class="pl"></i>이메일 인증<i class="go"></i></button>') + item(true, '파트너 정보 등록') + // 이메일 인증은 항상 표시 (완료면 ✓)
-          item(false, '사업자등록증 업로드', 'mypage-verify.html') + // 메일 인증 전에도 업로드 가능 (검토는 메일 인증 후)
-          '<a class="gi opt" href="mypage-service.html"><i class="pl"></i>제공 분석 서비스 입력(선택)<i class="go"></i></a></div></div>';
+        '<div class="list">' + item(prof, '파트너 정보 등록', 'mypage-account.html') +
+          item(false, '사업자등록증 업로드', 'mypage-verify.html') +
+          '<a class="gi opt" href="mypage-verify.html#svc"><i class="pl"></i>제공 분석 서비스 입력(선택)<i class="go"></i></a></div></div>'; // 인증 전에는 분석 서비스 정보도 파트너 인증 화면에서
       var close = function () { m.remove(); document.removeEventListener('keydown', key); };
       var key = function (e) { if (e.key === 'Escape') close(); };
-      m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.x')) close(); else if (e.target.closest('[data-gate-mail]')) OP.toast('인증 메일을 다시 보냈습니다. 메일함을 확인해 주세요.'); });
+      m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.x')) close(); });
       document.addEventListener('keydown', key);
       document.body.appendChild(m); m.querySelector('.x').focus();
     },
     hasBizDoc: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return !!a.bizDoc; },
     UNVERIFIED_MSG: '인증된 분석파트너만 이용할 수 있습니다. OmicsPharm이 기관 정보 및 사업자등록증을 확인한 뒤 인증해 드립니다.',
-    // 가입 메일 인증 여부: 새로 가입한 계정은 mailOk:false로 시작 (데모 계정·기존 계정은 인증된 것으로 봄)
-    mailVerified: function (email) { var s = OP.session(); email = email || (s && s.email); var a = OP.account(email) || {}; return a.mailOk !== false; },
-    MAIL_MSG: '이메일 인증 후 이용할 수 있습니다. 가입하신 메일함에서 인증 메일을 확인해주세요.',
-    clientGate: function () { var s = OP.session(); return !s ? 'login' : s.role !== 'client' ? 'deny' : OP.mailVerified() ? 'ok' : 'mail'; },
+    // 가입 메일 인증은 없음 (2026-12-09: 가입 시 휴대폰 본인인증 필수, 이메일은 중복 확인만)
+    clientGate: function () { var s = OP.session(); return !s ? 'login' : s.role !== 'client' ? 'deny' : 'ok'; },
     // 클라이언트 전용 페이지 맨 위에서 호출: 조건이 안 되면 로그인 또는 메인으로 돌려보낸다
     requireClient: function () {
       var g = OP.clientGate(), here = location.pathname.split('/').pop() || 'index.html';
       if (g === 'login') { location.replace('login.html?next=' + encodeURIComponent(here)); return false; }
       if (g === 'deny') { OP.flash(OP.CLIENT_ONLY_MSG); location.replace('index.html'); return false; }
-      if (g === 'mail') { OP.flash(OP.MAIL_MSG); location.replace(document.referrer && document.referrer.indexOf(location.host) > -1 && document.referrer.indexOf(here) < 0 ? document.referrer : 'index.html'); return false; } // 메일 인증 전 클라이언트
       return true;
     }
   };
@@ -325,9 +324,8 @@
       var acc = OP.account(s.email) || {}, nm = (acc.name || s.email.split('@')[0]).replace(/</g, '&lt;');
       var ic = function (f) { return '<i class="um-ic" style="--i:url(' + new URL(A + f, location.href).href + ')"></i>'; };
       var row = function (href, f, cls, t, bd, bc) { return '<a class="um-row ' + cls + '" href="' + href + '">' + ic(f) + '<span>' + t + '</span><em class="um-bd ' + bc + '">' + bd + '</em></a>'; };
-      // 2026-11-09 PC 프로필 메뉴(gnb-user-menu)와 같은 구성: 이름·메일(최대 2줄)·역할 배지 → 상태 줄(메일 인증·파트너 인증)
-      var st = (!OP.mailVerified() && s.role !== 'admin' ? row('mypage-account.html#mail', 'ic-envelope-fill.svg', 'off', '메일 인증', '인증하기 ›', 'gray') : '') +
-        (s.role === 'partner' ? (OP.partnerVerified() ? row('mypage-verify.html', 'ic-seal-check-fill.svg', 'ok', '파트너 인증', '인증완료', 'blue') : row('mypage-verify.html', 'ic-seal-check-fill.svg', 'off', '파트너 인증', '인증하기 ›', 'gray')) : '');
+      // 2026-11-09 PC 프로필 메뉴(gnb-user-menu)와 같은 구성: 이름·메일(최대 2줄)·역할 배지 → 상태 줄(파트너 인증)
+      var st = (s.role === 'partner' ? (OP.partnerVerified() ? row('mypage-verify.html', 'ic-seal-check-fill.svg', 'ok', '파트너 인증', '인증완료', 'blue') : row('mypage-verify.html', 'ic-seal-check-fill.svg', 'off', '파트너 인증', '인증하기 ›', 'gray')) : '');
       var unread = OP.my && OP.my.unread ? OP.my.unread() : 0;
       me = '<div class="op-dr-me">' +
         '<div class="who"><img src="' + (acc.photo || A + 'user-icon.svg?v=2') + '" alt=""><div><b>' + nm + ' 님</b><small>' + s.email.replace(/</g, '&lt;') + '</small><span class="role">' + (ROLE_LABEL[s.role] || '') + '</span></div>' +
@@ -375,13 +373,12 @@
           '<div class="op-user">' +
             '<button type="button" aria-haspopup="menu" aria-label="내 계정"><img src="' + ((OP.account(s.email) || {}).photo || A + 'user-icon.svg?v=2') + '" alt=""></button>' +
             '<div class="op-user-menu" role="menu">' +
-              // 프로필 메뉴 (2026-11-09 Figma gnb-user-menu 2553:20277): 프로필 카드(사진·이름·메일·역할 배지) → 상태 줄(메일 인증·파트너 인증) → 메뉴. 소속은 내 정보 관리에서
+              // 프로필 메뉴 (2026-11-09 Figma gnb-user-menu 2553:20277): 프로필 카드(사진·이름·메일·역할 배지) → 상태 줄(파트너 인증) → 메뉴. 소속은 내 정보 관리에서
               (function () {
                 var acc = OP.account(s.email) || {}, e = function (t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
                 var ic = function (f) { return '<i class="um-ic" style="--i:url(' + new URL(A + f, location.href).href + ')"></i>'; }; // 절대 주소로 (CSS 변수 속 상대 주소는 site.css 기준으로 풀림)
                 var row = function (href, f, cls, t, bd, bc) { return '<a class="um-row ' + cls + '" href="' + href + '" role="menuitem">' + ic(f) + '<span>' + t + '</span><em class="um-bd ' + bc + '">' + bd + '</em></a>'; };
-                var st = (!OP.mailVerified() && s.role !== 'admin' ? row('mypage-account.html#mail', 'ic-envelope-fill.svg', 'off', '메일 인증', '인증하기 ›', 'gray') : '') +
-                  (s.role === 'partner' ? (OP.partnerVerified() ? row('mypage-verify.html', 'ic-seal-check-fill.svg', 'ok', '파트너 인증', '인증완료', 'blue') : row('mypage-verify.html', 'ic-seal-check-fill.svg', 'off', '파트너 인증', '인증하기 ›', 'gray')) : '');
+                var st = (s.role === 'partner' ? (OP.partnerVerified() ? row('mypage-verify.html', 'ic-seal-check-fill.svg', 'ok', '파트너 인증', '인증완료', 'blue') : row('mypage-verify.html', 'ic-seal-check-fill.svg', 'off', '파트너 인증', '인증하기 ›', 'gray')) : '');
                 return '<div class="um-card"><img src="' + e(acc.photo || A + 'user-icon.svg?v=2') + '" alt=""><div><b>' + e(acc.name || s.email.split('@')[0]) + ' 님</b><em>' + e(s.email) + '</em><span class="um-role">' + (ROLE_LABEL[s.role] || '') + '</span></div></div>' +
                   (st ? '<div class="um-st">' + st + '</div>' : '') +
                   '<div class="um-menu' + (st ? ' line' : '') + '">' +
@@ -402,10 +399,6 @@
                 (s.role === 'partner' ? '<p class="sub">분석 서비스 정보 (데모)</p><div>' + [[1, '입력'], [0, '미입력']].map(function (v) {
                   var on = !!((OP.account(s.email) || {}).services || []).length === !!v[0];
                   return '<button type="button" data-op-svc="' + v[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v[1] + '</button>';
-                }).join('') + '</div>' : '') +
-                (s.role !== 'admin' ? '<p class="sub">메일 인증 (데모)</p><div>' + [[1, '완료'], [0, '미완료']].map(function (v) {
-                  var on = OP.mailVerified() === !!v[0];
-                  return '<button type="button" data-op-mail="' + v[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v[1] + '</button>';
                 }).join('') + '</div>' : '') + '</div>' +
             '</div>' +
           '</div>' +
@@ -541,7 +534,6 @@
       var g = OP.clientGate();
       if (g === 'login') { e.preventDefault(); location.href = 'login.html?next=' + encodeURIComponent(co.getAttribute('href')); return; }
       if (g === 'deny') { e.preventDefault(); OP.toast(OP.CLIENT_ONLY_MSG); return; }
-      if (g === 'mail') { e.preventDefault(); OP.toast(OP.MAIL_MSG); return; }
     }
     if (e.target.closest('[data-op-logout]')) { OP.logout(); location.href = 'index.html'; return; }
     // 데모: 분석 서비스 정보 입력/미입력 전환 (미입력으로 바꿀 때 기존 값은 svcBak에 보관했다가 되돌림)
@@ -551,16 +543,10 @@
       if (son !== has) { OP.saveAccount(ss.email, son ? { services: sa.svcBak && sa.svcBak.length ? sa.svcBak : SEED_SVC } : { svcBak: sa.services, services: [] }); location.reload(); }
       return;
     }
-    var mf = e.target.closest('[data-op-mail]');
-    if (mf) {
-      var mon = mf.getAttribute('data-op-mail') === '1', ms = OP.session();
-      if (ms && OP.mailVerified() !== mon) { var pv0 = OP.partnerVerified(); OP.saveAccount(ms.email, mon ? { mailOk: true, mailOkAt: Date.now() } : { mailOk: false, verified: false }); if (!mon && pv0) OP.flash('메일 인증 전에는 파트너 인증을 받을 수 없어 미인증으로 함께 바꿨습니다.'); location.reload(); } // 메일 미인증이면 파트너 인증도 해제
-      return;
-    }
     var vf = e.target.closest('[data-op-verify]');
     if (vf) {
       var on = vf.getAttribute('data-op-verify') === '1', ss = OP.session();
-      if (ss && OP.partnerVerified() !== on) { var mo0 = OP.mailVerified(); OP.saveAccount(ss.email, on ? { verified: true, mailOk: true } : { verified: false }); if (on && !mo0) OP.flash('파트너 인증은 메일 인증 후에만 가능해 메일 인증도 완료로 바꿨습니다.'); location.reload(); } // 인증으로 바꾸면 메일 인증도 완료
+      if (ss && OP.partnerVerified() !== on) { var sa0 = OP.account(ss.email) || {}; OP.saveAccount(ss.email, on ? { verified: true, svcOk: OP.svcRecord(sa0.services) } : { verified: false }); location.reload(); } // 인증할 때 그때의 분석 서비스 정보를 기록 (svcOk)
       return;
     }
     var as = e.target.closest('[data-op-as]');

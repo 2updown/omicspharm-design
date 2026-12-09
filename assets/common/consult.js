@@ -1,6 +1,6 @@
 /* Contact Us → 상담내역 (2026-10-22 결정)
    비회원은 Contact Us(contact.html)에 문의 유형·이름·이메일·제목·내용만 쓰고, 메일로 받은 링크(consult-view.html?t=)에서 답변을 본다.
-   추가 상담은 회원가입 후 (이름·이메일 자동 입력, 메일 링크로 들어왔으니 이메일 인증 생략). 첫 문의부터 한 대화로 이어짐.
+   추가 상담은 회원가입 후 (이름·이메일 자동 입력). 첫 문의부터 한 대화로 이어짐.
    컨설턴트는 마이페이지 > 상담내역에서 답변 + 상담 기록(컨설턴트만 보임). 프로젝트 문의 챗봇·문의내역과는 별개.
    데모: localStorage op.consults = [{ id, at, type, svc, name, email, title, file, owner, token, linkAt, msgs:[{at, by:'user'|'admin', text}], note, noteAt }] */
 (function () {

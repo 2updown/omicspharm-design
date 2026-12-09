@@ -10,9 +10,16 @@
      분석파트너: Signup-Filled 1109:37231 → 1/3 1109:37368 → 2/3 1109:37427 → 3/3 1117:42815 → 완료 1120:42976 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261116c">
 <link rel="stylesheet" href="assets/auth/auth.css?v=20261117a">
-<script src="assets/common/site.js?v=20261117a"></script>
+<script src="assets/common/site.js?v=20261209a"></script>
 <script src="assets/auth/auth.js?v=20261112a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
+<style>
+  /* 휴대폰 본인인증 (2026-12-09): 인증하면 이름·휴대폰 번호가 채워지고 고칠 수 없음 */
+  #passBtn { width:100%; }
+  #passBtn.done { border-color:var(--gray-300); color:var(--gray-500); background:var(--gray-100, #f5f5f5); cursor:default; }
+  .pass-demo { font-size:12px; line-height:18px; color:var(--gray-500); }
+  #passModal .body { display:flex; flex-direction:column; gap:16px; min-height:0; }
+</style>
 </head>
 <body>
 <div class="auth">
@@ -45,8 +52,10 @@
             </div>
             <div class="terms">
               <label class="check"><input type="checkbox" id="agreeAll"><i></i>모든 약관에 동의합니다.</label>
-              <div class="t"><label class="check"><input type="checkbox" class="agree" data-term="tos"><i></i><span><em>[필수]</em> 이용 약관 동의</span></label><button type="button" data-open="tos" aria-label="이용 약관 보기"><img src="assets/auth/ic-caret-right.svg" alt=""></button></div>
-              <div class="t"><label class="check"><input type="checkbox" class="agree" data-term="privacy"><i></i><span><em>[필수]</em> 개인정보 수집 및 이용 동의</span></label><button type="button" data-open="privacy" aria-label="개인정보 처리방침 보기"><img src="assets/auth/ic-caret-right.svg" alt=""></button></div>
+              <div class="t"><label class="check"><input type="checkbox" class="agree" data-term="tos" data-req><i></i><span><em>[필수]</em> 이용 약관 동의</span></label><button type="button" data-open="tos" aria-label="이용 약관 보기"><img src="assets/auth/ic-caret-right.svg" alt=""></button></div>
+              <div class="t"><label class="check"><input type="checkbox" class="agree" data-term="privacy" data-req><i></i><span><em>[필수]</em> 개인정보 수집 및 이용 동의</span></label><button type="button" data-open="privacy" aria-label="개인정보 처리방침 보기"><img src="assets/auth/ic-caret-right.svg" alt=""></button></div>
+              <!-- [선택] 마케팅 (2026-12-09): 동의하지 않아도 가입 가능. 약관 내용은 마케팅 담당자 전달 예정 -->
+              <div class="t"><label class="check"><input type="checkbox" class="agree" data-term="mkt"><i></i><span><em>[선택]</em> 마케팅 정보 수신 동의</span></label><button type="button" data-open="mkt" aria-label="마케팅 정보 수신 동의 보기"><img src="assets/auth/ic-caret-right.svg" alt=""></button></div>
             </div>
           </div>
           <button class="btn-action off" id="startBtn" type="submit">시작하기</button>
@@ -64,15 +73,18 @@
         <div class="auth-title"><h1>회원가입</h1><p class="type-label"></p></div>
         <div class="auth-body">
           <div class="fields">
-            <div class="field"><label for="name">이름<span class="req">*</span></label><div class="input"><input id="name" required placeholder="이름" autocomplete="name"></div></div>
-            <div class="field"><label for="nick">닉네임<span class="req">*</span></label><div class="input"><input id="nick" required placeholder="닉네임"></div></div>
-            <!-- 휴대폰 번호: 국가번호 + 한 칸, 하이픈 자동 (클라이언트·분석파트너 공통) -->
+            <!-- 휴대폰 본인인증 필수 (2026-12-09, 클라이언트·분석파트너 공통): 인증 창에서 확인한 이름·휴대폰 번호가 채워지고 고칠 수 없음 -->
+            <div class="field" id="f-pass"><span class="label">본인인증<span class="req">*</span></span>
+              <button type="button" class="btn-outline" id="passBtn">휴대폰 본인인증</button>
+            </div>
+            <div class="field"><label for="name">이름<span class="req">*</span></label><div class="input"><input id="name" required readonly placeholder="본인인증 후 자동 입력" autocomplete="name"></div></div>
             <div class="field" id="f-phone"><label for="ph">휴대폰 번호<span class="req">*</span></label>
               <div class="phone">
-                <div class="input select cc"><select id="cc" aria-label="국가번호"><option value="+82">+82</option><option value="+81">+81</option></select></div>
-                <div class="input"><input id="ph" required type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" aria-label="휴대폰 번호" autocomplete="tel-national"></div>
+                <div class="input select cc"><select id="cc" aria-label="국가번호" disabled><option value="+82">+82</option></select></div>
+                <div class="input"><input id="ph" required readonly type="tel" placeholder="본인인증 후 자동 입력" aria-label="휴대폰 번호"></div>
               </div>
             </div>
+            <div class="field"><label for="nick">닉네임<span class="req">*</span></label><div class="input"><input id="nick" required placeholder="닉네임"></div></div>
             <div class="row2">
               <div class="field"><label for="org">소속(기관·회사)<span class="req">*</span></label><div class="input"><input id="org" required placeholder="소속 검색 또는 입력"></div></div>
               <div class="field"><label for="dept">부서<span class="req">*</span></label><div class="input"><input id="dept" required placeholder="부서 검색 또는 입력"></div></div>
@@ -154,12 +166,12 @@
     <div class="done">
       <div class="ok"><i></i></div>
       <h1>가입이 완료되었습니다.</h1>
-      <!-- 클라이언트 (Figma 1120:43194): 가입 이메일 확인 박스 + 메일 인증 안내 -->
+      <!-- 클라이언트 (Figma 1120:43194): 가입 이메일 확인 박스 + 안내 (2026-12-09 메일 인증 없앰 → 바로 이용) -->
       <div class="mail-box"><img src="assets/common/ic-info-gray.svg" alt=""><span>가입 이메일: <b id="doneEmail"></b></span></div>
-      <p class="client-only">메일 인증을 완료하면 분석 의뢰를 등록하고 분석기관의 견적을 받아볼 수 있습니다.<br>등록하신 의뢰는 담당 컨설턴트가 검토한 뒤 프로젝트로 게시해 드립니다.</p>
+      <p class="client-only">이제 분석 의뢰를 등록하고 분석기관의 견적을 받아볼 수 있습니다.<br>등록하신 의뢰는 담당 컨설턴트가 검토한 뒤 프로젝트로 게시해 드립니다.</p>
       <!-- 분석파트너 (Figma 업로드 미완료 1440:21850 / 업로드 완료 1440:21722): 가입 이메일 박스 + 설명 두 줄. 사업자등록증 여부에 따라 둘째 줄과 왼쪽 버튼만 다름 -->
-      <p class="partner-only">메일 인증을 완료하면 공개 프로젝트를 둘러볼 수 있습니다.<br><span class="doc-no">사업자등록증을 올려 파트너 인증을 받으면 견적 제안과 비공개 프로젝트 열람이 가능합니다.</span><span class="doc-yes">제출하신 사업자등록증으로 파트너 인증이 진행되며, 결과는 메일과 알림으로 알려드립니다.</span></p>
-      <!-- 클라이언트 (Figma 1440:21890): 가입 후 바로 로그인된 상태라 [로그인 하기] 대신 [프로젝트 의뢰]. 메일 인증 전이면 안내 토스트 (data-client-only) -->
+      <p class="partner-only">이제 공개 프로젝트를 둘러볼 수 있습니다.<br><span class="doc-no">사업자등록증을 올려 파트너 인증을 받으면 견적 제안과 비공개 프로젝트 열람이 가능합니다.</span><span class="doc-yes">제출하신 사업자등록증으로 파트너 인증이 진행되며, 결과는 메일과 알림으로 알려드립니다.</span></p>
+      <!-- 클라이언트 (Figma 1440:21890): 가입 후 바로 로그인된 상태라 [로그인 하기] 대신 [프로젝트 의뢰] -->
       <div class="done-btns client-only">
         <a class="btn-action" href="omicspharm-register.html" data-client-only>프로젝트 의뢰하기</a>
         <a class="btn-action line" href="projects.html">프로젝트 둘러보기</a>
@@ -183,6 +195,20 @@
   </div>
 </div>
 
+<!-- 휴대폰 본인인증 창 (데모). 실서비스는 본인인증 업체 창이 열리고, 인증된 이름·휴대폰 번호만 돌려받음 -->
+<div class="modal-dim" id="passModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="passTitle">
+    <button type="button" class="close" data-pclose aria-label="닫기">×</button>
+    <h2 id="passTitle">휴대폰 본인인증</h2>
+    <div class="body">
+      <p class="pass-demo">데모 화면입니다. 실제 서비스에서는 본인인증 창(통신사 인증)이 열립니다.</p>
+      <div class="field"><label for="pName">이름</label><div class="input"><input id="pName" placeholder="이름" autocomplete="off"></div></div>
+      <div class="field" id="f-pph"><label for="pPh">휴대폰 번호</label><div class="input"><input id="pPh" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"></div></div>
+    </div>
+    <button type="button" class="btn-action" id="passOk">인증 완료</button>
+  </div>
+</div>
+
 <script>
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -190,7 +216,7 @@
   var type = AUTH.param('type') === 'partner' ? 'partner' : 'client';
   var FLOW = type === 'partner' ? ['info', 'service', 'business'] : ['info', 'business'];
   var PENDING = 'op.pendingSignup';
-  // 상담 메일 링크에서 온 가입 (?consult=토큰, 2026-10-22): 이메일·이름 자동 입력, 이메일은 고칠 수 없음, 메일 링크로 확인된 이메일이라 메일 인증 생략
+  // 상담 메일 링크에서 온 가입 (?consult=토큰, 2026-10-22): 이메일 자동 입력, 이메일은 고칠 수 없음 (이름은 본인인증 창에 미리 채움)
   var CONS = (function () { var c = OP.consult.byToken(AUTH.param('consult')); return c && !OP.consult.expired(c) && (!OP.account(c.email) || (OP.session() || {}).email === c.email) ? c : null; })(); // 가입 중 새로고침해도 유지
 
   $$('.type-label').forEach(function (p) { p.textContent = type === 'partner' ? 'Analysis Partner' : 'Client'; });
@@ -212,7 +238,7 @@
         $$('.done-btns').forEach(function (b) { if (!b.hidden) b.insertAdjacentHTML('afterbegin', '<a class="btn-action" id="consultGo" href="mypage-consult.html?id=' + encodeURIComponent(CONS.id) + '">상담 이어서 하기</a>'); });
         $$('.done-btns a.btn-action.line').forEach(function (b) { b.hidden = true; });
         $$('.done-btns .btn-action:not(#consultGo)').forEach(function (b) { b.classList.add('line'); });
-        // 안내문: 메일 인증 문구 대신 상담 연결 안내 (분석파트너는 사업자등록증 안내 문장은 남김)
+        // 안내문: 첫 문장 대신 상담 연결 안내 (분석파트너는 사업자등록증 안내 문장은 남김)
         $$('.done > p').forEach(function (p) { if (p.classList.contains('client-only')) p.innerHTML = ''; else [].slice.call(p.childNodes, 0, 2).forEach(function (n) { if (n.nodeType === 3 || n.nodeName === 'BR') p.removeChild(n); }); });
         $('.done .mail-box').insertAdjacentHTML('afterend', '<p>남기신 상담 「' + OP.consult.esc(CONS.title) + '」이(가) 이 계정에 연결되었습니다.<br>마이페이지 &gt; 상담내역에서 이어서 작성할 수 있습니다.</p>');
       }
@@ -239,7 +265,6 @@
     email.value = CONS.email; email.readOnly = true;
     var cn = document.createElement('p'); cn.className = 'consult-note'; cn.textContent = '상담 때 입력한 이메일로 가입합니다.';
     $('#f-email').appendChild(cn);
-    if (!$('#name').value) $('#name').value = CONS.name;
   }
   var RULES = { len: /^.{8,20}$/, alpha: /[A-Za-z]/, num: /[0-9]/, sym: /[^A-Za-z0-9]/ };
   function emailState() {
@@ -256,8 +281,8 @@
     $('#emailOk').hidden = es !== 'ok';
     var pwOk = true;
     $$('#rules li').forEach(function (li) { var ok = RULES[li.dataset.r].test(pw.value); li.classList.toggle('ok', ok); pwOk = pwOk && ok; });
-    var agreed = $$('.agree').every(function (c) { return c.checked; });
-    $('#agreeAll').checked = agreed;
+    var agreed = $$('.agree[data-req]').every(function (c) { return c.checked; }); // 필수만 확인 ([선택] 마케팅은 빼고)
+    $('#agreeAll').checked = $$('.agree').every(function (c) { return c.checked; });
     start.classList.toggle('off', !(es === 'ok' && pwOk && agreed));
   }
   email.addEventListener('input', function () { AUTH.setError($('#f-email'), ''); syncAccount(); });
@@ -272,16 +297,17 @@
     if (es !== 'ok') { AUTH.setError($('#f-email'), es || '이메일을 입력해주세요.'); return; }
     if (start.classList.contains('off')) { OP.toast('비밀번호 조건과 필수 약관 동의를 확인해주세요.'); return; }
     var v = email.value.trim().toLowerCase();
-    OP.saveAccount(v, { role: type, pw: pw.value, profileDone: false, verified: false, mailOk: !!CONS }); // 분석파트너는 가입 직후 미인증 (관리자 확인 후 인증). 가입 메일 인증 전(mailOk:false)
+    var mkt = $('.agree[data-term="mkt"]').checked;
+    OP.saveAccount(v, { role: type, pw: pw.value, profileDone: false, verified: false, mkt: mkt, mktAt: mkt ? Date.now() : 0 }); // 분석파트너는 가입 직후 미인증 (관리자 확인 후 인증). mkt = [선택] 마케팅 정보 수신 동의
     try { sessionStorage.setItem(PENDING, v); } catch (e2) {}
-    // 이메일 인증 안내 화면 없이 바로 기본정보 입력으로 이어간다 (2026-10-01 결정)
+    // 바로 기본정보 입력으로 이어간다 (2026-10-01 결정. 2026-12-09 가입 메일 인증 없앰: 이메일은 중복 확인만)
     OP.login(v);
     show('info');
   });
 
   /* 약관 모달 */
   var modal = $('#modal'), openTerm = null;
-  var TITLES = { tos: '[필수] 서비스 이용약관', privacy: '[필수] 개인정보 처리방침' };
+  var TITLES = { tos: '[필수] 서비스 이용약관', privacy: '[필수] 개인정보 처리방침', mkt: '[선택] 마케팅 정보 수신 동의' };
   var LINKS = { tos: 'policy-terms.html', privacy: 'policy-privacy.html' }; // 2026-11-12 기존 사이트 대신 새 약관 페이지
   $$('[data-open]').forEach(function (b) { b.addEventListener('click', function () { openTerm = b.dataset.open; $('#modalTitle').textContent = TITLES[openTerm]; loadPolicy(openTerm); modal.hidden = false; }); });
   // 약관 전문: assets/policy/ 에 복사해 둔 오믹스팜 약관 본문을 불러온다 (실패 시 원문 링크)
@@ -289,6 +315,7 @@
   function loadPolicy(key) {
     var body = $('#modalBody');
     body.scrollTop = 0;
+    if (key === 'mkt') { body.innerHTML = '<p>내용 준비 중입니다.</p>'; return; } // 마케팅 동의 내용은 담당자 전달 후 assets/policy/에 추가
     if (cache[key]) { body.innerHTML = cache[key]; return; }
     body.textContent = '불러오는 중…';
     fetch(FILES[key]).then(function (r) { if (!r.ok) throw r; return r.text(); })
@@ -304,25 +331,37 @@
 
   /* ── 3. 기본정보 ── */
   var req = $$('#infoForm input[required]');
-  function syncInfo() { $('#infoNext').classList.toggle('off', !req.every(function (i) { return i.value.trim(); })); }
+  function syncInfo() { $('#infoNext').classList.toggle('off', !(passed && req.every(function (i) { return i.value.trim(); }))); }
   req.forEach(function (i) { i.addEventListener('input', syncInfo); });
-  // 휴대폰 번호: 한 칸, 입력하면 하이픈 자동. 국가를 바꾸면 국가번호도 맞춰준다
-  var PH = $('#ph');
-  OP.phoneInput(PH);
-  PH.addEventListener('input', function () { AUTH.setError($('#f-phone'), ''); });
+  // 휴대폰 본인인증: 인증 창(데모)에서 이름·번호 확인 → 이름·휴대폰 번호 칸에 채우고 고칠 수 없음. 같은 번호로 가입한 계정이 있으면 인증 창에서 막음
+  var PH = $('#ph'), passed = false, pm = $('#passModal');
+  OP.phoneInput($('#pPh'));
+  function passOpen() {
+    if (passed) return;
+    $('#pName').value = $('#name').value || (CONS ? CONS.name : ''); $('#pPh').value = PH.value; AUTH.setError($('#f-pph'), '');
+    pm.hidden = false; $('#pName').focus();
+  }
+  function passClose() { pm.hidden = true; }
+  $('#passBtn').addEventListener('click', passOpen);
+  $('[data-pclose]', pm).addEventListener('click', passClose);
+  pm.addEventListener('click', function (e) { if (e.target === pm) passClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pm.hidden) passClose(); });
+  $('#pPh').addEventListener('input', function () { AUTH.setError($('#f-pph'), ''); });
+  $('#passOk').addEventListener('click', function () {
+    var n = $('#pName').value.trim(), p = OP.phoneFmt($('#pPh').value);
+    if (!n) { $('#pName').focus(); OP.toast('이름을 입력해주세요.'); return; }
+    if (!OP.phoneOk(p)) { AUTH.setError($('#f-pph'), '휴대폰 번호를 정확히 입력해주세요.'); return; }
+    if (OP.phoneTaken('+82 ' + p)) { AUTH.setError($('#f-pph'), '이미 가입된 휴대폰 번호입니다. 아이디 찾기에서 가입한 계정을 확인해 주세요.'); return; } // 같은 휴대폰 번호는 한 계정만
+    $('#name').value = n; PH.value = p; passed = true;
+    var b = $('#passBtn'); b.textContent = '본인인증 완료'; b.classList.add('done'); b.setAttribute('aria-disabled', 'true');
+    AUTH.setError($('#f-pass'), ''); passClose(); syncInfo();
+  });
   // 소속·부서: DB 자동완성 + 직접 입력
   OP.orgCombo($('#org'), $('#dept'));
-  // 국가번호: 한국(기본값)·일본. 국가를 고르면 국가번호도 맞춰준다 (그 외 국가는 그대로). 국가번호에 따라 안내 문구 010/090
-  var CC_OF = { 'South Korea': '+82', 'Japan': '+81' };
-  $('#cc').addEventListener('change', function () { PH.placeholder = OP.PH_HINT[this.value] || OP.PH_HINT['+82']; });
-  $('#country').addEventListener('change', function () { var c = CC_OF[this.value]; if (c) { $('#cc').value = c; $('#cc').dispatchEvent(new Event('change')); } });
-  function phoneOk() { return OP.phoneOk(PH.value); }
   $('#infoForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!passed) { AUTH.setError($('#f-pass'), '휴대폰 본인인증을 해주세요.'); $('#passBtn').focus(); return; }
     if ($('#infoNext').classList.contains('off')) { OP.toast('필수 항목을 모두 입력해주세요.'); return; }
-    if (!phoneOk()) { AUTH.setError($('#f-phone'), '휴대폰 번호를 정확히 입력해주세요.'); PH.focus(); return; }
-    // 같은 휴대폰 번호는 한 계정만 (휴대폰 인증 없이 중복만 확인)
-    if (OP.phoneTaken($('#cc').value + ' ' + PH.value)) { AUTH.setError($('#f-phone'), '이미 사용중인 연락처입니다.'); PH.focus(); return; }
     next('info');
   });
 
