@@ -30,6 +30,20 @@
   .inp[disabled] { background:var(--gray-50); color:var(--gray-700); -webkit-text-fill-color:var(--gray-700); opacity:1; cursor:default; } /* 확인 완료된 기관 정보: 보기 전용 (파트너 인증 화면과 같음) */
   select.inp { padding-right:34px; appearance:none; -webkit-appearance:none; background:#fff url(assets/find/ic-chevron-down.svg) right 12px center/16px no-repeat; cursor:pointer; }
   .phwrap { max-width:420px; }
+  /* 휴대폰 번호: 본인인증으로만 변경 (2026-12-09) */
+  .phrow { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .phrow .btn { height:32px; padding:0 12px; font-size:13px; }
+  .pass-box .gfield { display:flex; flex-direction:column; gap:6px; margin-top:16px; }
+  .pass-box label { font-size:14px; font-weight:500; line-height:20px; }
+  .pass-box .inp { max-width:none; }
+  .pass-box .demo { margin-top:8px; font-size:12px; line-height:18px; color:var(--gray-500); }
+  .pass-box .msg { font-size:12px; line-height:18px; color:var(--red-600); }
+  /* 수신 동의 설정 (2026-12-09) */
+  .mkrow { display:flex; align-items:center; gap:12px; }
+  .mkrow label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
+  .mkrow input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/contain no-repeat; }
+  .mkrow input:checked { background-image:url(assets/auth/checkbox-on.svg); }
+  .flabel small { margin-left:4px; font-size:12px; font-weight:400; color:var(--gray-500); }
   .help { font-size:12px; line-height:18px; color:var(--gray-500); }
   .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   .help.bad { color:var(--red-600); } /* 규칙 안내 문구를 그대로 빨갛게 (같은 문장을 오류로 한 번 더 띄우지 않음) */
@@ -145,9 +159,10 @@
           <div class="field" id="rowMail"><div class="flabel">이메일(아이디)</div><div class="fbody"><p class="val" id="vEmail"></p></div></div>
           <div class="field"><div class="flabel">회원 유형</div><div class="fbody"><p class="val" id="vRole"></p></div></div>
           <!-- 회원가입 '기본정보 입력'과 같은 항목·순서·이름 (가입 필수 = 여기서도 필수) -->
-          <div class="field"><label class="flabel" for="name">이름<span class="req">*</span></label><div class="fbody"><input class="inp" id="name" placeholder="이름" autocomplete="name"></div></div>
+          <div class="field"><label class="flabel" for="name">이름<span class="req">*</span></label><div class="fbody"><input class="inp" id="name" placeholder="이름" autocomplete="name" disabled></div></div>
           <div class="field"><label class="flabel" for="nick">닉네임<span class="req">*</span></label><div class="fbody"><input class="inp" id="nick" placeholder="닉네임"></div></div>
-          <div class="field"><label class="flabel" for="ph">휴대폰 번호<span class="req">*</span></label><div class="fbody"><div id="phoneHost" class="phwrap"></div></div></div>
+          <!-- 이름·휴대폰 번호: 가입 때 본인인증한 값. 바꿀 때도 본인인증 (2026-12-09) -->
+          <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><p class="val" id="vPhone"></p><button type="button" class="btn line" id="phBtn">번호 변경</button></div><p class="help">이름과 휴대폰 번호는 본인인증으로만 바꿀 수 있습니다.</p></div></div>
           <div class="field"><label class="flabel" for="org">소속(기관·회사)<span class="req">*</span></label><div class="fbody"><input class="inp" id="org" placeholder="소속 검색 또는 입력"><p class="help" id="orgHelp" hidden>인증된 소속은 직접 수정할 수 없습니다. 변경이 필요하면 문의하기로 알려 주세요.</p></div></div>
           <div class="field"><label class="flabel" for="dept">부서<span class="req">*</span></label><div class="fbody"><input class="inp" id="dept" placeholder="부서 검색 또는 입력"></div></div>
           <!-- 국가: 회원가입과 같은 선택지 (기존 사이트도 가입 후 변경 가능) -->
@@ -175,6 +190,16 @@
         <div class="actions" id="orgActions"><button type="submit" class="btn primary lg">저장하기</button></div>
       </form>
       <div class="op-ibox simple hl" id="docLock" style="--ibt:#000" hidden><p class="t"><span>OmicsPharm 확인이 완료된 기관 정보와 사업자등록증은 프로젝트 등록·계약에 사용되어 직접 수정할 수 없습니다. 변경이 필요하면 <a href="contact.html?type=service">문의하기</a>로 알려 주세요.</span></p></div>
+    </section>
+
+    <!-- 수신 동의 설정 (2026-12-09): 가입 때 [선택] 마케팅 동의를 여기서 바꿈. 바꾸면 바로 저장하고 처리 일자를 알려 줌 -->
+    <section class="card">
+      <div class="card-head"><h3>수신 동의 설정</h3></div>
+      <div class="tbl">
+        <div class="field"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
+          <div class="mkrow"><label><input type="checkbox" id="mkt">수신 동의</label><button type="button" class="tbtn xs" id="mktView">내용 보기</button></div>
+          <p class="help" id="mktHelp"></p></div></div>
+      </div>
     </section>
 
     <section class="card">
@@ -319,7 +344,49 @@
   // 소속 잠금 (2026-10-30): 클라이언트 = 사업자등록증 확인 완료 뒤, 분석파트너 = 파트너 인증 완료 뒤, 컨설턴트 = 항상 (셀키 발급 계정)
   var lockOrg = function (on) { $('#org').disabled = !!on; $('#orgHelp').hidden = !on || me.s.role === 'admin'; };
   $('#name').value = acc.name || ''; $('#nick').value = acc.nick || ''; $('#country').value = acc.country || 'South Korea'; $('#org').value = acc.org || me.org || ''; $('#dept').value = acc.dept || '';
-  var PHN = OP.phoneField($('#phoneHost'), { value: acc.phone || '', id: 'ph' });
+  // 휴대폰 번호 변경 = 본인인증 (데모 창). 인증되면 이름·번호를 바로 저장
+  var tel = function () { return (OP.account(email) || {}).phone || ''; };
+  var showTel = function () { $('#vPhone').textContent = OP.manage && OP.manage.tel ? OP.manage.tel(tel()) || '-' : tel() || '-'; };
+  showTel();
+  $('#phBtn').addEventListener('click', function () {
+    var m = document.createElement('div'); m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="box pass-box"><h3>휴대폰 본인인증</h3><p class="demo">데모 화면입니다. 실제 서비스에서는 본인인증 창(통신사 인증)이 열립니다.</p>' +
+      '<div class="gfield"><label for="pName">이름</label><input class="inp" id="pName" autocomplete="off"></div>' +
+      '<div class="gfield"><label for="pPh">새 휴대폰 번호</label><input class="inp" id="pPh" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"></div>' +
+      '<div class="btns"><button type="button" class="no">취소</button><button type="button" class="yes go">인증 완료</button></div></div>';
+    document.body.appendChild(m);
+    var pn = m.querySelector('#pName'), pp = m.querySelector('#pPh'); pn.value = $('#name').value; OP.phoneInput(pp); pp.focus();
+    var close = function () { m.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    pp.addEventListener('input', function () { err(pp, ''); });
+    m.addEventListener('click', function (e) {
+      if (e.target === m || e.target.classList.contains('no')) { close(); return; }
+      if (!e.target.classList.contains('yes')) return;
+      var n = pn.value.trim(), v = OP.phoneFmt(pp.value), full = '+82 ' + v;
+      if (!n) { pn.focus(); OP.toast('이름을 입력해주세요.'); return; }
+      if (!OP.phoneOk(v)) { err(pp, '휴대폰 번호를 정확히 입력해주세요.'); return; }
+      if (OP.phoneTaken(full, email)) { err(pp, '이미 다른 계정에 등록된 휴대폰 번호입니다.'); return; } // 같은 번호는 한 계정만
+      OP.saveAccount(email, { name: n, phone: full, phoneAt: Date.now() });
+      $('#name').value = n; showTel(); close(); refresh(); vrole();
+      OP.toast('본인인증이 완료되어 휴대폰 번호가 변경되었습니다.');
+    });
+  });
+
+  // 수신 동의 설정: 바꾸면 바로 저장, 처리 일자 안내 (동의·철회 모두)
+  var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
+  function showMkt() { var a = OP.account(email) || {}; $('#mkt').checked = !!a.mkt; $('#mktHelp').textContent = a.mkt ? ymd(a.mktAt || Date.now()) + ' 동의' : a.mktAt ? ymd(a.mktAt) + ' 수신 거부' : '동의하지 않음'; }
+  showMkt();
+  $('#mkt').addEventListener('change', function () {
+    var on = this.checked, at = Date.now();
+    OP.saveAccount(email, { mkt: on, mktAt: at }); showMkt();
+    OP.toast(ymd(at) + (on ? ' 마케팅 정보 수신에 동의했습니다.' : ' 마케팅 정보 수신 동의를 철회했습니다.'));
+  });
+  $('#mktView').addEventListener('click', function () {
+    var m = document.createElement('div'); m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="box"><h3>[선택] 마케팅 정보 수신 동의</h3><p>내용 준비 중입니다.</p><div class="btns"><button type="button" class="no">닫기</button></div></div>'; // 마케팅 담당자 전달 후 내용 넣기 (회원가입과 같은 내용)
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('no')) m.remove(); });
+    document.body.appendChild(m); m.querySelector('.no').focus();
+  });
 
   // 사업자등록증 (클라이언트, 프로젝트 등록·계약에 사용)
   // - 확인 전: 자유롭게 변경·삭제
@@ -392,11 +459,7 @@
     err(o, o.value.trim() ? '' : '소속을 입력해주세요.');
     err(dp, dp.value.trim() ? '' : '부서를 입력해주세요.');
     if (!n.value.trim() || !nk.value.trim() || !o.value.trim() || !dp.value.trim()) return;
-    // 휴대폰 번호: 형식 + 중복 (회원가입과 같음. 같은 번호는 한 계정만)
-    var pOk = PHN.valid(), dup = pOk && OP.phoneTaken(PHN.get(), email);
-    PHN.el.classList.toggle('bad', !pOk || dup); err(PHN.inputs[0], !pOk ? '휴대폰 번호를 정확히 입력해주세요.' : dup ? '이미 사용중인 연락처입니다.' : '');
-    if (!pOk || dup) return;
-    var data = { name: n.value.trim(), nick: nk.value.trim(), country: $('#country').value, org: o.value.trim(), dept: $('#dept').value.trim(), phone: PHN.get(), photo: photo };
+    var data = { nick: nk.value.trim(), country: $('#country').value, org: o.value.trim(), dept: $('#dept').value.trim(), photo: photo }; // 이름·휴대폰 번호는 본인인증으로만 바뀜 (위 [번호 변경])
     OP.saveAccount(email, data);
     OP.saveOrg(data.org, data.dept);
     refresh(); vrole(); rule();
