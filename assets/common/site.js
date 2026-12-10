@@ -252,10 +252,18 @@
   };
 
   /* ── 관심 프로젝트 (2026-12-10): 프로젝트 상세의 하트. 계정별로 프로젝트 번호(PRJ-…)를 저장 (데모: 이 브라우저 localStorage op.fav) */
-  OP.favs = function () { var s = OP.session(); if (!s) return []; try { return (JSON.parse(localStorage.getItem('op.fav') || '{}'))[s.email] || []; } catch (e) { return []; } };
+  // 예시 계정은 처음 한 번 관심 프로젝트 예시를 넣어 둠 (2026-12-10). 지우면 다시 생기지 않음
+  var FAV_DEMO = { 'client@omicspharm.test': ['PRJ-2026-0028', 'PRJ-2026-0013'], 'partner@omicspharm.test': ['PRJ-2026-0046', 'PRJ-2026-0023', 'PRJ-2026-0014'] };
+  OP.favs = function () {
+    var s = OP.session(); if (!s) return [];
+    var m = {}; try { m = JSON.parse(localStorage.getItem('op.fav') || '{}'); } catch (e) {}
+    if (!m[s.email] && FAV_DEMO[s.email]) { m[s.email] = FAV_DEMO[s.email].slice(); try { localStorage.setItem('op.fav', JSON.stringify(m)); } catch (e) {} }
+    return m[s.email] || [];
+  };
   OP.isFav = function (no) { return OP.favs().indexOf(no) > -1; };
   OP.favToggle = function (no) {
     var s = OP.session(); if (!s) return false;
+    OP.favs(); // 예시 계정이면 예시부터 넣고 시작
     var m = {}; try { m = JSON.parse(localStorage.getItem('op.fav') || '{}'); } catch (e) {}
     var L = m[s.email] || [], i = L.indexOf(no), on = i < 0;
     if (on) L.unshift(no); else L.splice(i, 1);
