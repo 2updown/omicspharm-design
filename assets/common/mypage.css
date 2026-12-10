@@ -611,6 +611,7 @@ span.tbtn { cursor:default; }
 .ui-headc .main:not(:has(.card.box)) > .mtitle { margin-bottom:-48px; } /* 대시보드 외 화면(섹션 간격 64): 제목–첫 내용 16 */
 .ui-headc .mtitle { display:flex; align-items:center; gap:10px; }
 .ui-headc .mtitle .op-vchip, .ui-headc .mtitle .cnt { font-size:14px; font-weight:600; line-height:20px; letter-spacing:0; }
+.ui-headc .mtitle > span:has(> .op-vchip) { display:inline-flex; align-items:center; } /* 제목 옆 인증/미인증 칩을 감싼 span이 제목 줄높이(42)를 받아 칩이 아래로 처지던 것 → 제목과 세로 가운데 맞춤 (2026-12-10) */
 .ui-headc .side { display:flex; flex-direction:column; gap:16px; } /* AI 버튼(위) ↔ 첫 메뉴 16px (2026-10-23 버튼을 메뉴 위로) */
 /* AI Agent 버튼 (2026-10-23, Figma AI_btn_gradient 1714:8168): 그라데이션 테두리 버튼 · 모서리 12 · 메뉴 항목 박스와 같은 폭 (왼쪽 -12px, 아이콘은 메뉴 글자 시작에 맞춤) (참고 gradient-border-buttons.framer.website)
    흰 바탕 + 민트→초록→파랑 테두리 (검정 바탕은 2026-10-23 뺌). hover = 테두리 빛번짐 + 글자 그라데이션 + 화살표 이동 */
