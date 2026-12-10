@@ -15,7 +15,8 @@
 <script src="assets/common/consult.js?v=20261106b"></script>
 <style>
   /* 휴대폰 본인인증 (2026-12-09): 인증하면 이름·휴대폰 번호가 채워지고 고칠 수 없음 */
-  #passBtn { width:100%; }
+  /* 2026-12-10: 휴대폰 번호 줄 = [국가번호] [번호] [인증] 한 줄 */
+  #passBtn { flex:none; display:inline-flex; align-items:center; justify-content:center; width:100px; min-width:0; padding:0; } /* 인증 → 인증 완료로 바뀌어도 폭 그대로 */
   #passBtn.done { border-color:var(--gray-300); color:var(--gray-500); background:var(--gray-100, #f5f5f5); cursor:default; }
   .pass-demo { font-size:12px; line-height:18px; color:var(--gray-500); }
   #passModal .body { display:flex; flex-direction:column; gap:16px; min-height:0; }
@@ -74,14 +75,12 @@
         <div class="auth-body">
           <div class="fields">
             <!-- 휴대폰 본인인증 필수 (2026-12-09, 클라이언트·분석파트너 공통): 인증 창에서 확인한 이름·휴대폰 번호가 채워지고 고칠 수 없음 -->
-            <div class="field" id="f-pass"><span class="label">본인인증<span class="req">*</span></span>
-              <button type="button" class="btn-outline" id="passBtn">휴대폰 본인인증</button>
-            </div>
             <div class="field"><label for="name">이름<span class="req">*</span></label><div class="input"><input id="name" required readonly placeholder="본인인증 후 자동 입력" autocomplete="name"></div></div>
             <div class="field" id="f-phone"><label for="ph">휴대폰 번호<span class="req">*</span></label>
               <div class="phone">
                 <div class="input select cc"><select id="cc" aria-label="국가번호" disabled><option value="+82">+82</option></select></div>
-                <div class="input"><input id="ph" required readonly type="tel" placeholder="본인인증 후 자동 입력" aria-label="휴대폰 번호"></div>
+                <div class="input"><input id="ph" required type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" aria-label="휴대폰 번호" autocomplete="tel-national"></div>
+                <button type="button" class="btn-outline" id="passBtn">인증</button>
               </div>
             </div>
             <div class="field"><label for="nick">닉네임<span class="req">*</span></label><div class="input"><input id="nick" required placeholder="닉네임"></div></div>
@@ -203,7 +202,7 @@
     <div class="body">
       <p class="pass-demo">데모 화면입니다. 실제 서비스에서는 본인인증 창(통신사 인증)이 열립니다.</p>
       <div class="field"><label for="pName">이름</label><div class="input"><input id="pName" placeholder="이름" autocomplete="off"></div></div>
-      <div class="field" id="f-pph"><label for="pPh">휴대폰 번호</label><div class="input"><input id="pPh" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"></div></div>
+      <div class="field" id="f-pph"><label for="pPh">휴대폰 번호</label><div class="input"><input id="pPh" type="tel" readonly autocomplete="off"></div></div>
     </div>
     <button type="button" class="btn-action" id="passOk">인증 완료</button>
   </div>
@@ -335,10 +334,15 @@
   req.forEach(function (i) { i.addEventListener('input', syncInfo); });
   // 휴대폰 본인인증: 인증 창(데모)에서 이름·번호 확인 → 이름·휴대폰 번호 칸에 채우고 고칠 수 없음. 같은 번호로 가입한 계정이 있으면 인증 창에서 막음
   var PH = $('#ph'), passed = false, pm = $('#passModal');
-  OP.phoneInput($('#pPh'));
+  OP.phoneInput(PH);
+  PH.addEventListener('input', function () { AUTH.setError($('#f-phone'), ''); syncInfo(); });
+  // [인증]: 번호 형식·중복을 먼저 확인하고 인증 창을 엶 (번호는 입력한 값 그대로, 창에서는 바꿀 수 없음)
   function passOpen() {
     if (passed) return;
-    $('#pName').value = $('#name').value || (CONS ? CONS.name : ''); $('#pPh').value = PH.value; AUTH.setError($('#f-pph'), '');
+    var p = OP.phoneFmt(PH.value);
+    if (!OP.phoneOk(p)) { AUTH.setError($('#f-phone'), '휴대폰 번호를 정확히 입력해주세요.'); PH.focus(); return; }
+    if (OP.phoneTaken('+82 ' + p)) { AUTH.setError($('#f-phone'), '이미 가입된 휴대폰 번호입니다. 아이디 찾기에서 가입한 계정을 확인해 주세요.'); PH.focus(); return; } // 같은 휴대폰 번호는 한 계정만
+    $('#pName').value = $('#name').value || (CONS ? CONS.name : ''); $('#pPh').value = p;
     pm.hidden = false; $('#pName').focus();
   }
   function passClose() { pm.hidden = true; }
@@ -346,21 +350,18 @@
   $('[data-pclose]', pm).addEventListener('click', passClose);
   pm.addEventListener('click', function (e) { if (e.target === pm) passClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pm.hidden) passClose(); });
-  $('#pPh').addEventListener('input', function () { AUTH.setError($('#f-pph'), ''); });
   $('#passOk').addEventListener('click', function () {
-    var n = $('#pName').value.trim(), p = OP.phoneFmt($('#pPh').value);
+    var n = $('#pName').value.trim(), p = $('#pPh').value;
     if (!n) { $('#pName').focus(); OP.toast('이름을 입력해주세요.'); return; }
-    if (!OP.phoneOk(p)) { AUTH.setError($('#f-pph'), '휴대폰 번호를 정확히 입력해주세요.'); return; }
-    if (OP.phoneTaken('+82 ' + p)) { AUTH.setError($('#f-pph'), '이미 가입된 휴대폰 번호입니다. 아이디 찾기에서 가입한 계정을 확인해 주세요.'); return; } // 같은 휴대폰 번호는 한 계정만
-    $('#name').value = n; PH.value = p; passed = true;
-    var b = $('#passBtn'); b.textContent = '본인인증 완료'; b.classList.add('done'); b.setAttribute('aria-disabled', 'true');
-    AUTH.setError($('#f-pass'), ''); passClose(); syncInfo();
+    $('#name').value = n; PH.value = p; PH.readOnly = true; passed = true;
+    var b = $('#passBtn'); b.textContent = '인증 완료'; b.classList.add('done'); b.setAttribute('aria-disabled', 'true');
+    AUTH.setError($('#f-phone'), ''); passClose(); syncInfo();
   });
   // 소속·부서: DB 자동완성 + 직접 입력
   OP.orgCombo($('#org'), $('#dept'));
   $('#infoForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!passed) { AUTH.setError($('#f-pass'), '휴대폰 본인인증을 해주세요.'); $('#passBtn').focus(); return; }
+    if (!passed) { AUTH.setError($('#f-phone'), '휴대폰 번호 인증을 해주세요.'); $('#passBtn').focus(); return; }
     if ($('#infoNext').classList.contains('off')) { OP.toast('필수 항목을 모두 입력해주세요.'); return; }
     next('info');
   });

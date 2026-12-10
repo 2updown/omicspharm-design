@@ -31,8 +31,9 @@
   select.inp { padding-right:34px; appearance:none; -webkit-appearance:none; background:#fff url(assets/find/ic-chevron-down.svg) right 12px center/16px no-repeat; cursor:pointer; }
   .phwrap { max-width:420px; }
   /* 휴대폰 번호: 본인인증으로만 변경 (2026-12-09) */
-  .phrow { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-  .phrow .btn { height:32px; padding:0 12px; font-size:13px; }
+  .phrow { display:flex; align-items:center; gap:8px; max-width:420px; } /* 2026-12-10: 이름처럼 보기 전용 칸 + [번호 변경] */
+  .phrow .inp { flex:1 1 auto; min-width:0; }
+  .phrow .btn { flex:none; height:40px; padding:0 14px; font-size:14px; }
   .pass-box .gfield { display:flex; flex-direction:column; gap:6px; margin-top:16px; }
   .pass-box label { font-size:14px; font-weight:500; line-height:20px; }
   .pass-box .inp { max-width:none; }
@@ -119,6 +120,7 @@
     .flabel { padding:10px 12px; }
     .fbody { padding:10px 0 14px; }
     .inp { max-width:none; }
+    .phrow { max-width:none; }
     .actions .btn { width:100%; }
   }
 </style>
@@ -162,7 +164,7 @@
           <div class="field"><label class="flabel" for="name">이름<span class="req">*</span></label><div class="fbody"><input class="inp" id="name" placeholder="이름" autocomplete="name" disabled></div></div>
           <div class="field"><label class="flabel" for="nick">닉네임<span class="req">*</span></label><div class="fbody"><input class="inp" id="nick" placeholder="닉네임"></div></div>
           <!-- 이름·휴대폰 번호: 가입 때 본인인증한 값. 바꿀 때도 본인인증 (2026-12-09) -->
-          <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><p class="val" id="vPhone"></p><button type="button" class="btn line" id="phBtn">번호 변경</button></div><p class="help">이름과 휴대폰 번호는 본인인증으로만 바꿀 수 있습니다.</p></div></div>
+          <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><input class="inp" id="vPhone" aria-label="휴대폰 번호" disabled><button type="button" class="btn line" id="phBtn">번호 변경</button></div><p class="help">이름과 휴대폰 번호는 본인인증으로만 바꿀 수 있습니다.</p></div></div>
           <div class="field"><label class="flabel" for="org">소속(기관·회사)<span class="req">*</span></label><div class="fbody"><input class="inp" id="org" placeholder="소속 검색 또는 입력"><p class="help" id="orgHelp" hidden>인증된 소속은 직접 수정할 수 없습니다. 변경이 필요하면 문의하기로 알려 주세요.</p></div></div>
           <div class="field"><label class="flabel" for="dept">부서<span class="req">*</span></label><div class="fbody"><input class="inp" id="dept" placeholder="부서 검색 또는 입력"></div></div>
           <!-- 국가: 회원가입과 같은 선택지 (기존 사이트도 가입 후 변경 가능) -->
@@ -346,7 +348,7 @@
   $('#name').value = acc.name || ''; $('#nick').value = acc.nick || ''; $('#country').value = acc.country || 'South Korea'; $('#org').value = acc.org || me.org || ''; $('#dept').value = acc.dept || '';
   // 휴대폰 번호 변경 = 본인인증 (데모 창). 인증되면 이름·번호를 바로 저장
   var tel = function () { return (OP.account(email) || {}).phone || ''; };
-  var showTel = function () { $('#vPhone').textContent = OP.manage && OP.manage.tel ? OP.manage.tel(tel()) || '-' : tel() || '-'; };
+  var showTel = function () { $('#vPhone').value = OP.manage && OP.manage.tel ? OP.manage.tel(tel()) || '-' : tel() || '-'; };
   showTel();
   $('#phBtn').addEventListener('click', function () {
     var m = document.createElement('div'); m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
