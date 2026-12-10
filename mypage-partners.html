@@ -63,8 +63,8 @@
   .svcd dt { color:var(--gray-600); }
   .svcd dd { margin:0; color:var(--gray-800); word-break:keep-all; }
   .ask-tg { display:flex; gap:16px; margin:4px 0 12px; font-size:14px; }
-  /* 체크박스 = 회원 탈퇴, Contact Us와 같은 .check (assets/auth/checkbox-on/off.svg) */
-  .ask-tg .check { position:relative; display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; user-select:none; }
+  /* 체크박스 = Figma checkbox Size=S. 아이콘은 회원 탈퇴, Contact Us와 같은 assets/auth/checkbox-on/off.svg */
+  .ask-tg .check { position:relative; display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:500; line-height:20px; color:#000; cursor:pointer; user-select:none; } /* Figma checkbox Size=S (344:29818): 박스 20, 간격 8, 라벨 Pretendard Medium 14/20 검정 */
   .ask-tg .check input { position:absolute; opacity:0; width:0; height:0; }
   .ask-tg .check i { width:20px; height:20px; flex:none; background:url(assets/auth/checkbox-off.svg) center/contain no-repeat; }
   .ask-tg .check input:checked + i { background-image:url(assets/auth/checkbox-on.svg); }
