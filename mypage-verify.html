@@ -223,14 +223,17 @@
     if (SE && !SE.done()) { OP.toast('분석 서비스를 1개 이상 입력하고 [저장]을 눌러 주세요.'); $('#svc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (SE && SE.dirty()) { OP.toast('저장하지 않은 분석 서비스가 있습니다. 서비스별 [저장]을 눌러 주세요.'); $('#svc').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (V()) return; // 인증 후에는 저장 없음 (보기 전용)
-    var data = { ceo: c.value.trim(), bizno: b.value, addr: a.value.trim(), addr2: $('#addr2').value.trim(), bizDoc: bizDoc };
-    if (bizFile) { var a0 = OP.account(email) || {}; data.bizAt = Date.now(); data.bizReAt = a0.bizAsk ? data.bizAt : 0; data.bizAsk = null; } // 새 파일 → 재제출 요청 해제, 다시 검토
-    var msg = bizDoc !== (OP.account(email) || {}).bizDoc ? '인증 검토를 요청했습니다.' : '제출한 내용이 저장되었습니다.'; // 새 파일 → 인증 검토 시작
-    if (bizFile) { OP.files.put('biz:acc:' + email, bizFile); bizFile = null; }
-    savedDoc = bizDoc;
-    OP.saveAccount(email, data);
-    $('#docNote').hidden = true; showDoc(); drawState(); OP.mypage('verify');
-    OP.toast(msg);
+    // 제출 전 확인 모달 (2026-12-10)
+    OP.my.confirm('파트너 인증을 요청하시겠습니까?', '제출하면 OmicsPharm이 기관 정보와 분석 서비스 정보를 확인합니다.\n검토 중에는 사업자등록증을 바꿀 수 없습니다.', '제출하기', function () {
+      var data = { ceo: c.value.trim(), bizno: b.value, addr: a.value.trim(), addr2: $('#addr2').value.trim(), bizDoc: bizDoc };
+      if (bizFile) { var a0 = OP.account(email) || {}; data.bizAt = Date.now(); data.bizReAt = a0.bizAsk ? data.bizAt : 0; data.bizAsk = null; } // 새 파일 → 재제출 요청 해제, 다시 검토
+      var msg = bizDoc !== (OP.account(email) || {}).bizDoc ? '인증 검토를 요청했습니다.' : '제출한 내용이 저장되었습니다.'; // 새 파일 → 인증 검토 시작
+      if (bizFile) { OP.files.put('biz:acc:' + email, bizFile); bizFile = null; }
+      savedDoc = bizDoc;
+      OP.saveAccount(email, data);
+      $('#docNote').hidden = true; showDoc(); drawState(); OP.mypage('verify');
+      OP.toast(msg);
+    });
   });
 
   // 분석 서비스 정보: 인증 전에는 입력 (svc-editor.js), 인증 후에는 인증 때 기록(svcOk)만 보기 전용. 기록이 없는 기존 인증 계정은 지금 등록된 정보로 보여 줌
