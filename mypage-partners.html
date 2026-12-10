@@ -63,7 +63,12 @@
   .svcd dt { color:var(--gray-600); }
   .svcd dd { margin:0; color:var(--gray-800); word-break:keep-all; }
   .ask-tg { display:flex; gap:16px; margin:4px 0 12px; font-size:14px; }
-  .ask-tg label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  /* 체크박스 = 회원 탈퇴, Contact Us와 같은 .check (assets/auth/checkbox-on/off.svg) */
+  .ask-tg .check { position:relative; display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; user-select:none; }
+  .ask-tg .check input { position:absolute; opacity:0; width:0; height:0; }
+  .ask-tg .check i { width:20px; height:20px; flex:none; background:url(assets/auth/checkbox-off.svg) center/contain no-repeat; }
+  .ask-tg .check input:checked + i { background-image:url(assets/auth/checkbox-on.svg); }
+  .ask-tg .check input:focus-visible + i { outline:2px solid var(--teal-600); outline-offset:2px; border-radius:4px; }
   .demo-reset { font-size:12px; color:var(--teal-700); text-decoration:underline; text-underline-offset:3px; }
   .svc2 { display:flex; flex-wrap:wrap; gap:6px; }
   .svc2 span { padding:2px 8px; border:1px solid var(--gray-300); border-radius:8px; font-size:12px; color:var(--gray-700); }
@@ -233,8 +238,8 @@
   }
   function askDo(o) {
     var tg = ['doc'];
-    F.ask({ title: '재제출을 요청하시겠습니까?', desc: o.org + '에 알림이 가고, 파트너 인증 화면에 요청 항목과 사유가 표시됩니다. 보완해 다시 제출하면 인증 검토 목록에 다시 올라옵니다.',
-      html: '<div class="ask-tg" role="group" aria-label="요청 항목"><label><input type="checkbox" value="doc" checked>사업자등록증</label><label><input type="checkbox" value="svc">분석 서비스 정보</label></div>',
+    F.ask({ title: '재제출을 요청하시겠습니까?', desc: o.org + '에 알림이 가고, 파트너 인증 화면에 요청 항목과 사유가 표시됩니다.',
+      html: '<div class="ask-tg" role="group" aria-label="요청 항목"><label class="check"><input type="checkbox" value="doc" checked><i></i><span>사업자등록증</span></label><label class="check"><input type="checkbox" value="svc"><i></i><span>분석 서비스 정보</span></label></div>',
       label: '요청 사유', ph: '예) 사업자등록증 이미지가 흐려 상호를 확인할 수 없습니다. / 단백체 서비스의 지원 시료 종류를 입력해 주세요.', required: true, yes: '요청하기' }, function (v) {
       var ask = { at: Date.now(), note: v, target: tg };
       if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: ask });
