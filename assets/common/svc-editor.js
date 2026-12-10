@@ -203,6 +203,7 @@
       OP.my.confirm('작성을 취소하시겠습니까?', '지금 나가면 저장되지 않은 내용이 사라집니다.', '나가기', function () { leaving = true; location.href = a.href; });
     }, true);
     window.addEventListener('beforeunload', function (e) { if (!leaving && anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
-    return { dirty: function () { return anyDirty(); } };
+    // done: 저장된 서비스 중 필수 항목까지 다 채운 서비스가 1개 이상인지 (파트너 인증 제출 조건, 2026-12-10)
+    return { dirty: function () { return anyDirty(); }, done: function () { return L.some(function (o) { return o._snap && (!SPEC[o._snap.svc] || hasDetail(o._snap)); }); } };
   };
 })();
