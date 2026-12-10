@@ -41,6 +41,9 @@
   .inp:focus { outline:0; border-color:var(--teal-700); box-shadow:0 0 0 3px #00786e33; }
   .inp.bad { border-color:var(--red-600); }
   .help { font-size:12px; line-height:18px; color:var(--gray-500); }
+  .svc-tip { margin:0 0 16px; padding:0; list-style:none; font-size:13px; line-height:20px; color:var(--gray-500); } /* 분석 서비스 입력 도움말: 박스 없이 회색 글 (상태 안내는 위 상태 박스로 합침) */
+  .svc-tip li { position:relative; padding-left:12px; }
+  .svc-tip li::before { content:''; position:absolute; left:2px; top:9px; width:3px; height:3px; border-radius:50%; background:currentColor; }
   .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   .note { font-size:12px; line-height:18px; color:var(--teal-700); font-weight:500; }
   .actions { display:flex; justify-content:flex-end; }
@@ -118,9 +121,8 @@
       <div class="card-head"><h3>2. 분석 서비스 정보<span class="cnt" data-cnt></span></h3><button type="button" class="tbtn xs fold-all" data-fold-all hidden></button></div>
       <div id="svcEdit">
         <div class="op-ibox warn simple" data-ask hidden><p class="t"><span>OmicsPharm이 분석 서비스 정보 입력을 요청했습니다. 서비스별 세부 항목을 입력해 주세요.</span></p></div>
-        <div class="op-ibox"><p class="t">인증 검토 때 함께 확인하며, 견적 확인과 OmicsPharm 컨설턴트의 프로젝트 매칭에 활용됩니다.</p>
-          <ul><li>서비스를 고르면 그 서비스에서 지원하는 항목을 체크할 수 있습니다.</li>
-            <li>같은 서비스라도 함께 제공할 수 없는 조건이 있으면(예: 혈장은 비표적만, 조직은 표적만) [복사]로 하나 더 만들어 수행 조건을 나눠 주세요.</li></ul></div>
+        <ul class="svc-tip"><li>서비스를 고르면 그 서비스에서 지원하는 항목을 체크할 수 있습니다.</li>
+          <li>같은 서비스라도 함께 제공할 수 없는 조건이 있으면(예: 혈장은 비표적만, 조직은 표적만) [복사]로 하나 더 만들어 수행 조건을 나눠 주세요.</li></ul>
         <form novalidate onsubmit="return false">
           <div class="items" data-items></div>
           <button type="button" class="btn add" data-add>+ 서비스 추가</button>
@@ -152,11 +154,12 @@
     var st = stage(), B = $('#stBox');
     $('#stChip').innerHTML = '<span class="op-vchip' + (st === 'ok' ? ' ok">인증' : '">미인증') + '</span>';
     var T = {
-      none: ['warn', '아직 인증되지 않은 분석파트너입니다.', ['아래에서 기관 정보와 분석 서비스 정보를 입력하고 제출하면 인증 검토가 시작됩니다.', '인증 전에는 공개 프로젝트 열람만 가능합니다.']],
+      none: ['hl', '아직 인증되지 않은 분석파트너입니다.', ['아래에서 기관 정보와 분석 서비스 정보를 입력하고 제출하면 인증 검토가 시작됩니다.', '분석 서비스 정보는 인증 검토 때 함께 확인하며, 견적 확인과 OmicsPharm 컨설턴트의 프로젝트 매칭에 활용됩니다.', '인증 전에는 공개 프로젝트 열람만 가능합니다.']],
       ask: ['warn', '사업자등록증을 다시 제출해주세요.', ['사유: ' + (((OP.account(email) || {}).bizAsk || {}).note || '-'), '아래에서 내용을 고쳐 제출하면 다시 인증 검토가 시작됩니다.']],
       review: ['', '인증 검토 중입니다.', ['제출하신 기관 정보와 분석 서비스 정보를 확인하고 있습니다. 결과는 메일과 알림으로 알려드립니다.', '검토 중에는 사업자등록증을 바꿀 수 없습니다. 다른 파일로 바꾸려면 삭제 후 다시 올려 주세요.']],
       ok: ['hl', '인증이 완료된 분석파트너입니다.', ['견적서 작성·제출, 비공개 프로젝트 열람, 프로젝트 매칭·계약을 이용할 수 있습니다.', '상호·주소 등 기관 정보가 바뀐 경우 문의하기로 알려 주세요.']]
     }[st];
+    B.hidden = st === 'ok'; // 인증 완료: 상태 박스 없이 제목 옆 [인증] 배지 + 보기 전용 기관 정보로 충분
     B.className = 'op-ibox' + (T[0] ? ' ' + T[0] : '');
     B.innerHTML = '<p class="t">' + T[1] + '</p><ul>' + T[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   }
