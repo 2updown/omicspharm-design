@@ -26,6 +26,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
   var MENU = [
     ['dash', '대시보드', 'mypage.html'],
     ['project', '프로젝트 관리', 'mypage-project.html', null, 'prj'], // 세 역할 모두 이 메뉴 하나 (2026-10-27: 분석파트너 견적관리를 합침, 견적 단계는 목록 안 단계로). 컨설턴트는 mypage-request.html
+    ['fav', '관심 프로젝트', 'mypage-fav.html', null, 'prj'], // 2026-12-10: 프로젝트 상세 하트로 모은 프로젝트 (OP.favs)
     ['consult', '상담내역', 'mypage-consult.html'], // 프로젝트와 무관한 상담: Contact Us(첫 문의부터 한 대화, consult.js). 실서비스 메뉴명과 같음. 챗봇(FAB)은 CS봇 그대로
     ['inquiry', '프로젝트 문의내역', 'mypage-inquiry.html'], // 2026-10-27: 프로젝트별 대화([문의하기]) + 의뢰할 때 연결한 '의뢰 전 상담'. 세 역할 같은 구조
     ['alarm', '알림', 'mypage-alarm.html'], // 알림은 묶지 않고 최상위에 (안 읽은 수가 항상 보이게)

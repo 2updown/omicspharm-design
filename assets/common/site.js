@@ -252,6 +252,18 @@
     });
   };
 
+  /* ── 관심 프로젝트 (2026-12-10): 프로젝트 상세의 하트. 계정별로 프로젝트 번호(PRJ-…)를 저장 (데모: 이 브라우저 localStorage op.fav) */
+  OP.favs = function () { var s = OP.session(); if (!s) return []; try { return (JSON.parse(localStorage.getItem('op.fav') || '{}'))[s.email] || []; } catch (e) { return []; } };
+  OP.isFav = function (no) { return OP.favs().indexOf(no) > -1; };
+  OP.favToggle = function (no) {
+    var s = OP.session(); if (!s) return false;
+    var m = {}; try { m = JSON.parse(localStorage.getItem('op.fav') || '{}'); } catch (e) {}
+    var L = m[s.email] || [], i = L.indexOf(no), on = i < 0;
+    if (on) L.unshift(no); else L.splice(i, 1);
+    m[s.email] = L; try { localStorage.setItem('op.fav', JSON.stringify(m)); } catch (e) {}
+    return on;
+  };
+
   /* ── 휴대폰 번호: 국가번호 드롭다운 + 입력란 한 칸, 하이픈 자동 (회원가입·아이디 찾기·내 정보 관리·의뢰 등록 공통)
      2026-10-22 외주사 미팅: 3칸 → 한 칸으로 확정. 저장 형식 '+82 010-1234-5678' */
   var CC = ['+82', '+81']; // 한국(기본값)·일본. 다른 국가는 출시 국가가 늘면 추가
