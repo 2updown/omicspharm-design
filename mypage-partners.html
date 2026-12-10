@@ -17,6 +17,8 @@
 <script src="assets/common/mypage.js?v=20261209a"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/manage.js?v=20261112a"></script>
+<script src="assets/common/svc-spec.js?v=20261030a"></script>
+<script src="assets/common/svc-editor.js?v=20261210a"></script>
 <style>
   .plist2 { border-top:2px solid #000; }
   .prow2 { position:relative; display:flex; align-items:center; gap:16px; padding:16px 12px; border-bottom:1px solid var(--gray-200); }
@@ -46,6 +48,22 @@
   .doc2 .fname img { width:16px; height:16px; opacity:.6; }
   .doc2 .btn { height:36px; padding:0 14px; }
   .note2 { font-size:13px; line-height:20px; color:var(--gray-600); white-space:pre-line; }
+  /* 인증 검토용 분석 서비스 세부 내용 (2026-12-10): 서비스별 한 줄 요약 + 펼치면 입력한 항목 전체 */
+  .svcd { border:1px solid var(--gray-200); border-radius:8px; }
+  .svcd + .svcd { margin-top:0; }
+  .svcd-h { display:flex; align-items:center; gap:8px; width:100%; padding:10px 12px; border:0; background:none; text-align:left; font:inherit; cursor:pointer; }
+  .svcd-h b { white-space:nowrap; }
+  .svcd-h .sum { flex:1; min-width:0; color:var(--gray-600); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .svcd-h .sum b { color:var(--gray-800); font-weight:600; }
+  .svcd-h .miss { flex:none; padding:1px 6px; border:1px solid var(--gray-300); border-radius:4px; font-size:11px; line-height:16px; color:var(--gray-600); }
+  .svcd-h i { flex:none; width:16px; height:16px; background:url(assets/find/ic-caret-down.svg) center/16px no-repeat; transition:transform .15s; }
+  .svcd.open .svcd-h i { transform:rotate(180deg); }
+  .svcd dl { display:none; grid-template-columns:160px 1fr; gap:6px 12px; margin:0; padding:4px 12px 12px; font-size:13px; line-height:20px; }
+  .svcd.open dl { display:grid; }
+  .svcd dt { color:var(--gray-600); }
+  .svcd dd { margin:0; color:var(--gray-800); word-break:keep-all; }
+  .ask-tg { display:flex; gap:16px; margin:4px 0 12px; font-size:14px; }
+  .ask-tg label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
   .demo-reset { font-size:12px; color:var(--teal-700); text-decoration:underline; text-underline-offset:3px; }
   .svc2 { display:flex; flex-wrap:wrap; gap:6px; }
   .svc2 span { padding:2px 8px; border:1px solid var(--gray-300); border-radius:8px; font-size:12px; color:var(--gray-700); }
@@ -87,6 +105,29 @@
 
   // 상태: none(미제출) · review(검토 중) · ask(재제출 요청) · ok(인증 완료)
   var LABEL = { none: '미제출', review: '검토 중', ask: '재제출 요청', ok: '인증 완료' };
+  // 인증 검토용 분석 서비스 세부 내용 (2026-12-10). 검토 중·재제출: 지금 등록된 정보 / 인증 완료: 인증 때 기록(svcOk)
+  var SPEC = window.OP_SVC_SPEC || {}, VMAP = { execution_status: 'st', days_min: 'from', days_max: 'to' };
+  var sval = function (s, id) { return VMAP[id] ? s[VMAP[id]] : (s.f || {})[id]; };
+  var sshown = function (s, fd) { if (!fd.when) return true; var v = [].concat(sval(s, fd.when.field) || []); return fd.when.values.some(function (w) { return v.indexOf(w) > -1; }); };
+  var smiss = function (s) { var sp = SPEC[s.svc]; return !s.st || (sp ? sp.fields.some(function (fd) { return fd.required && !VMAP[fd.id] && sshown(s, fd) && ![].concat(sval(s, fd.id) || []).filter(Boolean).length; }) : false); };
+  function svcHTML(o) {
+    var a = o.real ? (OP.account(o.key) || {}) : {};
+    var L = o.real ? (o.st === 'ok' && a.svcOk ? a.svcOk.list : (a.services || [])) : (o.svc || []).map(function (v) { return { svc: v }; });
+    if (!L.length) return '<p class="note2">등록된 분석 서비스가 없습니다.</p>';
+    return L.map(function (s, i) {
+      var sp = SPEC[s.svc], rows = [['수행 상태', s.st || '-'], ['표준 소요 기간', s.from || s.to ? (s.from || '?') + '~' + (s.to || '?') + ' 영업일' : '-']];
+      if (sp) sp.fields.forEach(function (fd) {
+        if (VMAP[fd.id] || !sshown(s, fd)) return;
+        var v = [].concat(sval(s, fd.id) || []).filter(Boolean), x = (s.x || {})[fd.id];
+        rows.push([fd.label, v.length ? v.join(', ') + (x ? ' (기타: ' + x + ')' : '') : '-']);
+      });
+      return '<div class="svcd"><button type="button" class="svcd-h" aria-expanded="false"><b>서비스 ' + (i + 1) + ' ' + esc(s.svc || '-') + '</b><span class="sum">' + (s.st || s.f ? OP.svcSummary(s) : '') + '</span>' +
+        (smiss(s) ? '<span class="miss">세부 항목 미입력</span>' : '') + '<i aria-hidden="true"></i></button>' +
+        '<dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div>';
+    }).join('');
+  }
+  var ASK_T = { doc: '사업자등록증', svc: '분석 서비스 정보' };
+  var askTgt = function (t) { return [].concat(t || ['doc']).map(function (k) { return ASK_T[k]; }).join(', '); };
   var CLS = { none: 'wait', review: 'review', ask: 'ask', ok: 'ok' };
   function list() {
     return F.PARTNERS.map(function (p, i) {
@@ -151,7 +192,7 @@
     var o = list().filter(function (x) { return x.key === k; })[0];
     if (!o) { location.replace('mypage-partners.html'); return; }
     var act = o.st === 'review'; // 검토 중일 때만 [인증 완료] [재제출 요청]
-    var note = o.st === 'ask' ? '재제출 요청 ' + ymd(o.ask.at) + '\n사유: ' + o.ask.note + '\n분석파트너가 다시 올리면 알림으로 알려드립니다.'
+    var note = o.st === 'ask' ? '재제출 요청 ' + ymd(o.ask.at) + (o.ask.target ? ' (' + askTgt(o.ask.target) + ')' : '') + '\n사유: ' + o.ask.note + '\n분석파트너가 보완해 다시 제출하면 알림으로 알려드립니다.'
       : o.st === 'ok' ? ymd(o.okAt) + '에 인증된 분석파트너입니다.'
       : o.st === 'none' ? '사업자등록증을 아직 올리지 않았습니다.' : '';
     var row = function (l, v) { return '<div class="field"><div class="flabel">' + l + '</div><div class="fbody">' + v + '</div></div>'; };
@@ -163,7 +204,7 @@
       '<p class="mg-sub">파트너 인증</p>' +
       '<div class="tbl">' +
         row('대표자명', esc(o.ceo || '-')) + row('사업자등록번호', esc(o.bizno || '-')) + row('주소', esc(o.addr || '-')) +
-        row('제공 분석 서비스', '<div class="svc2">' + (o.svc || []).map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</div>') +
+        row('분석 서비스', svcHTML(o)) +
         row('사업자등록증', o.doc
           ? '<div class="doc2"><span class="fname"><img src="assets/auth/ic-paperclip.svg" alt="">' + esc(o.doc) + '</span><button type="button" class="btn" id="view">보기</button>' +
             (act ? '<button type="button" class="btn primary" id="okBtn">인증 완료</button><button type="button" class="btn" id="askBtn">재제출 요청</button>' : '') + '</div>' +
@@ -173,6 +214,7 @@
       '</div>' +
       '<p class="mg-sub">프로젝트</p><div id="pt"></div>';
     OP.manage.projTable($('#pt'), projectsOf(o));
+    [].forEach.call(document.querySelectorAll('.svcd-h'), function (b) { b.addEventListener('click', function () { var d = b.parentNode, on = !d.classList.contains('open'); d.classList.toggle('open', on); b.setAttribute('aria-expanded', on); }); });
     if ($('#view')) $('#view').addEventListener('click', function () { preview(o, act); });
     if ($('#okBtn')) $('#okBtn').addEventListener('click', function () { okDo(o); });
     if ($('#askBtn')) $('#askBtn').addEventListener('click', function () { askDo(o); });
@@ -190,12 +232,18 @@
     });
   }
   function askDo(o) {
-    F.ask({ title: '사업자등록증 재제출을 요청하시겠습니까?', desc: o.org + '에 알림이 가고, 파트너 인증 화면에 사유가 표시됩니다. 다시 올리면 인증 검토 목록에 다시 올라옵니다.', label: '요청 사유', ph: '예) 사업자등록증 이미지가 흐려 등록번호를 확인할 수 없습니다.', yes: '재제출 요청', required: true }, function (v) {
-      var ask = { at: Date.now(), note: v };
+    var tg = ['doc'];
+    F.ask({ title: '재제출을 요청하시겠습니까?', desc: o.org + '에 알림이 가고, 파트너 인증 화면에 요청 항목과 사유가 표시됩니다. 보완해 다시 제출하면 인증 검토 목록에 다시 올라옵니다.',
+      html: '<div class="ask-tg" role="group" aria-label="요청 항목"><label><input type="checkbox" value="doc" checked>사업자등록증</label><label><input type="checkbox" value="svc">분석 서비스 정보</label></div>',
+      label: '요청 사유', ph: '예) 사업자등록증 이미지가 흐려 상호를 확인할 수 없습니다. / 단백체 서비스의 지원 시료 종류를 입력해 주세요.', required: true, yes: '요청하기' }, function (v) {
+      var ask = { at: Date.now(), note: v, target: tg };
       if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: ask });
       else setRv(o.key, { st: 'ask', ask: ask });
       OP.toast('재제출을 요청했습니다.'); detail(o.key);
     });
+    var m = document.querySelector('.fask'), yes = m.querySelector('.yes'), ta = m.querySelector('textarea');
+    var sync = function () { tg = [].map.call(m.querySelectorAll('.ask-tg input:checked'), function (c) { return c.value; }); yes.disabled = !tg.length || !ta.value.trim(); };
+    m.querySelector('.ask-tg').addEventListener('change', sync); ta.addEventListener('input', sync); sync();
   }
   // 미리보기: 데모 분석파트너가 올린 원본(이 브라우저 IndexedDB)이 있으면 그대로, 없으면 안내
   function preview(o, act) {
