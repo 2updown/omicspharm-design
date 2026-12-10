@@ -638,6 +638,7 @@ span.tbtn { cursor:default; }
 .ui-white.ui-micon .side .menu > a::before, .ui-white.ui-micon .side .menu .gh::before { content:""; display:block; position:static; border:0; flex:none; width:20px; height:20px; background:currentColor; -webkit-mask:var(--mi) center/contain no-repeat; mask:var(--mi) center/contain no-repeat; }
 .ui-micon .side .menu > a[href="mypage.html"] { --mi:url(menu/squares-four.svg); }
 .ui-micon .side .menu > a[href="mypage-project.html"], .ui-micon .side .menu > a[href="mypage-request.html"], .ui-micon .side .menu .grp[data-g="prj"] .gh { --mi:url(menu/folders.svg); }
+.ui-micon .side .menu > a[href="mypage-fav.html"] { --mi:url(menu/heart-straight.svg); } /* 관심 프로젝트 (2026-12-10) */
 .ui-micon .side .menu > a[href="mypage-consult.html"] { --mi:url(menu/chats-circle.svg); }
 .ui-micon .side .menu > a[href="mypage-inquiry.html"] { --mi:url(menu/question.svg); }
 .ui-micon .side .menu > a[href="mypage-alarm.html"] { --mi:url(menu/bell.svg); }
