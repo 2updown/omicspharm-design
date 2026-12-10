@@ -233,6 +233,17 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
     document.addEventListener('keydown', key);
     document.body.appendChild(m); m.querySelector('.no').focus();
   };
+  // 알림 모달 (버튼 [확인] 하나, 2026-12-10)
+  D.alert = function (title, desc) {
+    var m = document.createElement('div');
+    m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="box"><h3>' + esc(title) + '</h3>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '<div class="btns"><button type="button" class="yes go">확인</button></div></div>';
+    var close = function () { m.remove(); document.removeEventListener('keydown', key); };
+    var key = function (e) { if (e.key === 'Escape' || e.key === 'Enter') close(); };
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('yes')) close(); });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(m); m.querySelector('.yes').focus();
+  };
   D.removeProject = function (id) { if (OP.flow) OP.flow.remove(id); write('op.submitted', D.projects().filter(function (p) { return p.id !== id; })); };
 
   // 프로젝트 상세 [문의하기]: 세 계정 모두 제목 줄 오른쪽. 누르면 마이페이지 > 상담내역의 이 프로젝트 대화로 (site.js, 챗봇과 무관 · 2026-10-22)

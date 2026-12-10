@@ -98,8 +98,11 @@
       ASK.hidden = !(OP.flow && OP.flow.svcAsked(email)) || saved; // 컨설턴트 요청을 받았고 아직 세부 항목을 채우지 않은 서비스가 있을 때
       CNT.textContent = L.length ? L.length : '';
       IT.innerHTML = L.map(itemHTML).join('');
-      syncSave();
+      syncSave(); applyLock();
     }
+    // 잠금 (2026-12-10): 파트너 인증 검토 중에는 보기만 (펼치기·접기만 됨). 검토가 끝나면 다시 수정 가능
+    var locked = !!opt.lock;
+    function applyLock() { root.classList.toggle('se-lock', locked); [].forEach.call(IT.querySelectorAll('input, textarea, select'), function (el) { el.disabled = locked; }); ADD.hidden = locked; }
     // 화면 입력값 → L
     function pull() {
       [].forEach.call(IT.querySelectorAll('.item'), function (el) {
@@ -204,6 +207,6 @@
     }, true);
     window.addEventListener('beforeunload', function (e) { if (!leaving && anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
     // done: 저장된 서비스 중 필수 항목까지 다 채운 서비스가 1개 이상인지 (파트너 인증 제출 조건, 2026-12-10)
-    return { dirty: function () { return anyDirty(); }, done: function () { return L.some(function (o) { return o._snap && (!SPEC[o._snap.svc] || hasDetail(o._snap)); }); } };
+    return { lock: function (on) { locked = !!on; draw(); }, dirty: function () { return !locked && anyDirty(); }, done: function () { return L.some(function (o) { return o._snap && (!SPEC[o._snap.svc] || hasDetail(o._snap)); }); } };
   };
 })();

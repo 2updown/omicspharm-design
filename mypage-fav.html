@@ -8,10 +8,10 @@
 <!-- 마이페이지 > 관심 프로젝트 (2026-12-10, Figma 시안 없음). 프로젝트 상세의 하트(OP.favToggle)로 모은 프로젝트.
      최근에 추가한 순. 하트를 누르면 목록에서 빠짐. 비공개 프로젝트를 볼 수 없게 된 경우(인증 해제 등)에도 제목만 보이고 내용은 가림 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261210a">
-<link rel="stylesheet" href="assets/common/mypage.css?v=20261210n">
+<link rel="stylesheet" href="assets/common/mypage.css?v=20261210o">
 <script src="assets/common/site.js?v=20261210e"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261210c"></script>
+<script src="assets/common/mypage.js?v=20261210d"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <style>
@@ -87,7 +87,7 @@
     $('#cnt').textContent = '총 ' + L.length + '개';
     $('#list').innerHTML = L.length ? '<div class="list">' + L.map(function (x) {
       var hide = x.priv && !canPriv(), v = function (t) { return hide ? '비공개' : t; };
-      return '<a class="lcard" href="' + P.url(x) + '"><div class="head"><div class="row1"><div class="badges"><span class="badge tag">' + esc(x.cat) + '</span>' +
+      return '<a class="lcard' + (hide ? ' locked' : '') + '" href="' + (hide ? '#' : P.url(x)) + '"' + (hide ? ' data-priv' : '') + '>'+'<div class="head"><div class="row1"><div class="badges"><span class="badge tag">' + esc(x.cat) + '</span>' +
           (x.open ? '<span class="badge open">모집중</span>' : '<span class="badge closed">모집마감</span>') + '</div>' +
           '<div class="rt">' + (x.priv ? '<img class="lock" src="assets/main/ic-lock-key.svg" alt="비공개" title="비공개 프로젝트">' : '') +
           (x.open ? '<span class="dday">종료 D-' + String(x.days).padStart(2, '0') + '</span>' : '') +
@@ -99,7 +99,14 @@
       : '<div class="empty"><b>관심 프로젝트가 없습니다</b><p>프로젝트 상세에서 하트를 누르면 여기에 모아 볼 수 있습니다.</p><a href="projects.html">프로젝트 찾기</a></div>';
   }
   $('#list').addEventListener('click', function (e) {
-    var b = e.target.closest('.heart'); if (!b) return;
+    var b = e.target.closest('.heart');
+    if (!b) { // 볼 수 없는 비공개 프로젝트: 목록에는 보이고, 누르면 알림만 (2026-12-10)
+      var pv = e.target.closest('[data-priv]'); if (!pv) return;
+      e.preventDefault();
+      var me = OP.session() || {};
+      OP.my.alert('비공개 프로젝트입니다.', me.role === 'partner' ? '파트너 인증을 받으면 볼 수 있습니다.' : '비공개 프로젝트는 열람할 수 없습니다.');
+      return;
+    }
     e.preventDefault(); // 카드 링크로 이동하지 않게
     OP.favToggle(b.dataset.no); render(); OP.toast('관심 프로젝트에서 뺐습니다.');
   });
