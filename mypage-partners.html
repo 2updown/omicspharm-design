@@ -125,12 +125,14 @@
     }).join('');
   }
   var CLS = { none: 'wait', review: 'review', ask: 'ask', ok: 'ok' };
+  // 데모 분석파트너 닉네임 (검색용, 2026-12-10). 로그인 가능한 데모 계정은 계정 값
+  var NICK = { 'p-bio': 'raon01', 'p-omx': 'hanui02', 'p-gen': 'daon03', 'p-met': 'onnuri04', 'p-adc': 'irum05', 'p-prt': 'garam06', 'p-mlt': 'nuri07', 'p-new': 'bom08' };
   function list() {
     return F.PARTNERS.map(function (p, i) {
-      var o = { key: p.key, org: p.org, name: p.name, mail: p.mail, tel: p.tel, svc: p.svc, at: T0 - 864e5 * (30 + i * 9), dept: ['분석팀', '연구소', 'Bio R&D센터', '오믹스분석팀', '분석서비스팀', '바이오분석실', '연구개발팀'][i % 7], job: '분석 서비스 담당', country: 'SOUTH KOREA' };
+      var o = { key: p.key, org: p.org, name: p.name, nick: p.nick || NICK[p.key] || '', mail: p.mail, tel: p.tel, svc: p.svc, at: T0 - 864e5 * (30 + i * 9), dept: ['분석팀', '연구소', 'Bio R&D센터', '오믹스분석팀', '분석서비스팀', '바이오분석실', '연구개발팀'][i % 7], job: '분석 서비스 담당', country: 'SOUTH KOREA' };
       if (p.login) { // 실제 로그인 가능한 데모 분석파트너: 계정 값 기준
         var a = OP.account(p.key) || {};
-        o.org = a.org || p.org; o.name = a.name || p.name; o.dept = a.dept || o.dept; o.tel = a.phone || p.tel; o.ceo = a.ceo; o.bizno = a.bizno; o.addr = [a.addr, a.addr2].filter(Boolean).join(' '); o.doc = a.bizDoc;
+        o.org = a.org || p.org; o.name = a.name || p.name; o.nick = a.nick || o.nick; o.dept = a.dept || o.dept; o.tel = a.phone || p.tel; o.ceo = a.ceo; o.bizno = a.bizno; o.addr = [a.addr, a.addr2].filter(Boolean).join(' '); o.doc = a.bizDoc;
         o.svc = (a.services || []).map(function (x) { return x.svc; }).filter(Boolean); if (!o.svc.length) o.svc = p.svc;
         o.ask = a.bizAsk || null; o.okAt = a.bizOkAt || (a.verified ? T0 - 864e5 * 20 : 0); o.real = true; o.at = a.bizAt || o.at;
         o.st = a.verified ? 'ok' : o.ask ? 'ask' : !o.doc ? 'none' : 'review';
@@ -170,7 +172,7 @@
         return '<button type="button" role="tab" data-t="' + t[0] + '"' + (cur === t[0] ? ' class="on" aria-selected="true"' : '') + (n ? '' : ' data-zero') + '>' + t[1] + '<b>' + n + '</b></button>';
       }).join('');
       var tab = TABS.filter(function (t) { return t[0] === cur; })[0], sv = $('#fSvc').value, og = $('#fOrg').value, q = $('#fQ').value.trim();
-      var R = L.filter(function (o) { return (!tab[2] || tab[2].indexOf(o.st) > -1) && (!sv || svcTxt(o).indexOf(sv) > -1) && (!og || o.org === og) && (!q || [o.dept, o.name, o.tel].join(' ').indexOf(q) > -1); });
+      var R = L.filter(function (o) { return (!tab[2] || tab[2].indexOf(o.st) > -1) && (!sv || svcTxt(o).indexOf(sv) > -1) && (!og || o.org === og) && (!q || [o.dept, o.name, o.nick, o.tel].join(' ').indexOf(q) > -1); });
       $('#n').textContent = R.length;
       $('#tb').innerHTML = R.length ? R.map(function (o, i) {
         return '<tr><td class="c">' + (R.length - i) + '</td><td>' + esc(svcTxt(o)) + '</td><td class="t">' + esc(o.org) + '</td><td>' + esc(o.dept || '-') + '</td><td>' + esc(o.name || '-') + '</td><td class="mail">' + esc(o.mail || '-') + '</td>' +
