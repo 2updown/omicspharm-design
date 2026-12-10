@@ -150,11 +150,8 @@
 
   // 인증 상태: none(서류 없음) → review(검토 중) → ok(인증 완료). ask = 재제출 요청
   function stage() { var a = OP.account(email) || {}; return OP.partnerVerified() ? 'ok' : a.bizAsk ? 'ask' : a.bizDoc ? 'review' : 'none'; }
-  // 재제출 요청 항목 (2026-12-10): 컨설턴트가 사업자등록증 / 분석 서비스 정보 중 고름. 예전 요청(항목 없음)은 사업자등록증
-  function askTitle() {
-    var t = [].concat(((OP.account(email) || {}).bizAsk || {}).target || ['doc']);
-    return t.length > 1 ? '사업자등록증과 분석 서비스 정보를 보완해 다시 제출해주세요.' : t[0] === 'svc' ? '분석 서비스 정보를 보완해 다시 제출해주세요.' : '사업자등록증을 다시 제출해주세요.';
-  }
+  // 재제출 요청 (2026-12-10): 항목 구분 없이 사유만. 무엇을 고칠지는 사유에 적혀 있음
+  function askTitle() { return '요청 사유를 확인하고 다시 제출해주세요.'; }
   function drawState() {
     var st = stage(), B = $('#stBox');
     $('#stChip').innerHTML = '<span class="op-vchip' + (st === 'ok' ? ' ok">인증' : '">미인증') + '</span>';
