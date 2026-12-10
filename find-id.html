@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.ico?v=5" sizes="any"><link rel="icon" type="image/svg+xml" href="assets/common/favicon.svg?v=5"><link rel="apple-touch-icon" href="assets/common/apple-touch-icon.png?v=4">
 <title>아이디 찾기 · OmicsPharm</title>
 <!-- Figma: 아이디 찾기 (1533:16688) → 결과 (1211:62806)
-     이름 + 연락처가 일치하는 계정이 있으면 가입 이메일을 화면에 바로 보여줌 (아이디 앞 2자만 보이고 나머지는 ***, 도메인은 그대로)
+     이름 + 휴대폰 번호(문자 인증번호 확인)가 일치하는 계정이 있으면 가입 이메일을 화면에 바로 전체 표시 (2026-12-10, 예전: 앞 2자만)
      없으면 같은 결과 화면에서 문구만 '회원님의 정보와 일치하는 아이디가 없습니다.' -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261210a">
 <link rel="stylesheet" href="assets/auth/auth.css?v=20261117a">
@@ -114,7 +114,7 @@
     var hit = Object.keys(A).filter(function (k) { return A[k].name === nm && digits(A[k].phone) === tel; })[0];
     $('#doneMsg').textContent = hit ? '회원님의 정보와 일치하는 아이디입니다.' : '회원님의 정보와 일치하는 아이디가 없습니다.';
     $('#doneBox').hidden = !hit;
-    if (hit) $('#doneMail').textContent = '가입 이메일: ' + mask(hit);
+    if (hit) $('#doneMail').textContent = '가입 이메일: ' + hit; // 휴대폰 인증을 거쳤으니 가리지 않고 전체 표시 (2026-12-10)
     $('#step1').hidden = true; $('#step2').hidden = false; window.scrollTo(0, 0);
   });
 })();
