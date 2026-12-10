@@ -9,31 +9,48 @@
      최근에 추가한 순. 하트를 누르면 목록에서 빠짐. 비공개 프로젝트를 볼 수 없게 된 경우(인증 해제 등)에도 제목만 보이고 내용은 가림 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261210a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210n">
-<script src="assets/common/site.js?v=20261210c"></script>
+<script src="assets/common/site.js?v=20261210d"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
 <script src="assets/common/mypage.js?v=20261210c"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <style>
-  .cnt { font-size:14px; line-height:20px; color:var(--gray-600); } .cnt b { color:var(--teal-700); }
-  .flist { display:flex; flex-direction:column; border-top:1px solid var(--gray-200); }
-  .fv { display:flex; align-items:flex-start; gap:16px; padding:20px 12px; border-bottom:1px solid var(--gray-200); }
-  .fv .tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
-  .fv .top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .fv .top .dday { margin-left:4px; font-size:12px; line-height:18px; color:var(--gray-500); }
-  .fv h3 { font-size:16px; font-weight:600; line-height:24px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .fv a.ttl:hover h3 { color:var(--teal-700); text-decoration:underline; }
-  .fv .meta { font-size:13px; line-height:20px; color:var(--gray-600); }
-  .fv .meta em { font-style:normal; color:var(--gray-500); margin-right:4px; }
-  .fv .lock { width:14px; height:14px; vertical-align:-2px; }
-  /* 하트: 프로젝트 상세와 같은 아이콘 (채움 = 관심 프로젝트) */
-  .fv .heart { width:32px; height:32px; flex:none; border:0; border-radius:8px; background:none; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .fv .heart::before { content:""; width:24px; height:24px; background:var(--orange-600); -webkit-mask:url(assets/detail/ic-heart-fill.svg) center/contain no-repeat; mask:url(assets/detail/ic-heart-fill.svg) center/contain no-repeat; }
-  .fv .heart:hover { background:var(--gray-50); }
-  .fv .heart:focus-visible { outline:2px solid var(--teal-600); outline-offset:2px; }
-  .badge.open { background:#ffecd2; color:#fd4900; }  /* 모집중 = tertiary orange */
-  .badge.closed { background:#f5f5f5; color:#525252; } /* 모집마감 = tertiary gray */
-  @media (max-width:640px) { .fv { padding:16px 0; gap:12px; } .fv .meta span { display:block; } .fv .meta .dv { display:none; } }
+  /* 2026-12-10: 카드는 프로젝트 찾기 목록형 카드 · 프로젝트 관리 카드(mypage-project.html .lcard)와 같게. 오른쪽 위에 하트(빼기) */
+  .list-head { display:flex; align-items:center; justify-content:space-between; }
+  .list-head .total { font-size:16px; font-weight:500; line-height:22px; color:#1b1d1f; }
+  .list { display:flex; flex-direction:column; gap:12px; }
+  .lcard { display:flex; flex-direction:column; gap:16px; padding:16px 24px; background:#fff; border:1px solid var(--gray-200); border-radius:12px; transition:border-color .15s, box-shadow .15s; }
+  .lcard:hover { border-color:#00bba6; box-shadow:0 4px 8px #00000014, 0 0 2px #0000000a; }
+  .lcard .head { display:flex; flex-direction:column; gap:16px; }
+  .lcard .row1 { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .lcard .badges { display:flex; gap:8px; align-items:center; }
+  .lcard .rt { display:flex; align-items:center; gap:12px; margin-left:auto; }
+  .lcard .dday { font-size:12px; line-height:18px; letter-spacing:-.12px; color:var(--gray-500); }
+  .lcard .lock { width:20px; height:20px; }
+  .lcard h3 { font-size:20px; font-weight:600; line-height:28px; letter-spacing:-.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lcard .info { display:flex; flex-direction:column; gap:10px; }
+  .meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; font-size:16px; font-weight:500; line-height:22px; }
+  .meta > span { display:inline-flex; align-items:center; white-space:nowrap; }
+  .meta > span + span::before { content:""; align-self:stretch; border-left:1px solid var(--gray-300); margin-right:12px; }
+  .meta em { font-style:normal; font-weight:400; margin-right:4px; } .meta em::after { content:" :"; }
+  .lcard .reg { font-size:12px; line-height:18px; letter-spacing:-.12px; color:#9b9b9b; }
+  /* 배지: 프로젝트 찾기와 같음 (모집중 주황 / 모집마감 회색) */
+  .badge.open { background:var(--orange-600); color:#fff; }
+  .badge.closed { background:var(--gray-600); color:#fff; }
+  /* 하트: 프로젝트 상세와 같은 아이콘. 누르면 관심 프로젝트에서 빠짐 */
+  .heart { width:24px; height:24px; flex:none; padding:0; border:0; background:var(--orange-600); -webkit-mask:url(assets/detail/ic-heart-fill.svg) center/contain no-repeat; mask:url(assets/detail/ic-heart-fill.svg) center/contain no-repeat; cursor:pointer; }
+  .heart:hover { opacity:.8; }
+  .heart:focus-visible { outline:2px solid var(--teal-600); outline-offset:4px; }
+  .empty { padding:80px 24px; text-align:center; }
+  .empty b { display:block; font-size:18px; font-weight:600; line-height:24px; }
+  .empty p { margin-top:8px; font-size:14px; line-height:20px; color:var(--gray-500); }
+  .empty a { display:inline-flex; align-items:center; height:48px; margin-top:24px; padding:0 24px; border-radius:8px; background:var(--teal-600); color:#fff; font-size:16px; font-weight:500; }
+  @media (max-width:640px) {
+    .lcard { padding:16px; gap:12px; }
+    .lcard h3 { font-size:18px; line-height:26px; white-space:normal; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .meta { font-size:14px; line-height:20px; overflow:hidden; column-gap:21px; } .meta > span { position:relative; }
+    .meta > span + span::before { position:absolute; left:-11px; top:3px; bottom:3px; margin:0; }
+  }
 </style>
 </head>
 <body>
@@ -48,7 +65,7 @@
 
   <div class="main">
     <section class="card">
-      <p class="cnt" id="cnt"></p>
+      <div class="list-head"><p class="total" id="cnt"></p></div>
       <div id="list"></div>
     </section>
   </div>
@@ -67,23 +84,23 @@
 
   function render() {
     var L = OP.favs().map(byNo).filter(Boolean);
-    $('#cnt').innerHTML = '전체 <b>' + L.length + '</b>건';
-    $('#list').innerHTML = L.length ? '<div class="flist">' + L.map(function (x) {
-      var hide = x.priv && !canPriv();
-      var top = '<span class="badge tag">' + esc(x.cat) + '</span>' + (x.open ? '<span class="badge open">모집중</span>' : '<span class="badge closed">모집마감</span>') +
-        (x.priv ? '<img class="lock" src="assets/main/ic-lock-key.svg" alt="비공개" title="비공개 프로젝트">' : '') +
-        (x.open ? '<span class="dday">종료 D-' + String(x.days).padStart(2, '0') + '</span>' : '');
-      var meta = hide ? '<span>비공개 프로젝트입니다. 파트너 인증 후 볼 수 있습니다.</span>'
-        : '<span><em>샘플</em>' + x.samples + '개</span>' + dv + '<span><em>희망완료일</em>' + x.due + '</span>' + dv + '<span><em>모집 기한</em>' + x.from + ' ~ ' + x.to + '</span>';
-      return '<div class="fv"><div class="tx"><div class="top">' + top + '</div>' +
-        '<a class="ttl" href="' + P.url(x) + '"><h3>' + esc(x.title) + '</h3></a>' +
-        '<p class="meta">' + meta + '</p></div>' +
-        '<button type="button" class="heart" data-no="' + esc(P.no(x)) + '" aria-label="관심 프로젝트에서 빼기" title="관심 프로젝트에서 빼기"></button></div>';
+    $('#cnt').textContent = '총 ' + L.length + '개';
+    $('#list').innerHTML = L.length ? '<div class="list">' + L.map(function (x) {
+      var hide = x.priv && !canPriv(), v = function (t) { return hide ? '비공개' : t; };
+      return '<a class="lcard" href="' + P.url(x) + '"><div class="head"><div class="row1"><div class="badges"><span class="badge tag">' + esc(x.cat) + '</span>' +
+          (x.open ? '<span class="badge open">모집중</span>' : '<span class="badge closed">모집마감</span>') + '</div>' +
+          '<div class="rt">' + (x.priv ? '<img class="lock" src="assets/main/ic-lock-key.svg" alt="비공개" title="비공개 프로젝트">' : '') +
+          (x.open ? '<span class="dday">종료 D-' + String(x.days).padStart(2, '0') + '</span>' : '') +
+          '<button type="button" class="heart" data-no="' + esc(P.no(x)) + '" aria-label="관심 프로젝트에서 빼기" title="관심 프로젝트에서 빼기"></button></div></div>' +
+        '<h3>' + esc(x.title) + '</h3></div>' +
+        '<div class="info"><div class="meta"><span>' + v(esc(x.owner)) + '</span><span><em>샘플</em>' + v(x.samples + '개') + '</span><span><em>희망완료일</em>' + v(x.due) + '</span><span><em>모집기한</em>' + v(x.from + ' ~ ' + x.to) + '</span></div>' +
+        '<p class="reg">등록일 ' + x.reg + '</p></div></a>';
     }).join('') + '</div>'
-      : '<div class="empty"><b>관심 프로젝트가 없습니다</b><p>프로젝트 상세에서 하트를 누르면 여기에 모아 볼 수 있습니다.</p><a class="btn primary" href="projects.html" style="margin-top:20px">프로젝트 찾기</a></div>';
+      : '<div class="empty"><b>관심 프로젝트가 없습니다</b><p>프로젝트 상세에서 하트를 누르면 여기에 모아 볼 수 있습니다.</p><a href="projects.html">프로젝트 찾기</a></div>';
   }
   $('#list').addEventListener('click', function (e) {
     var b = e.target.closest('.heart'); if (!b) return;
+    e.preventDefault(); // 카드 링크로 이동하지 않게
     OP.favToggle(b.dataset.no); render(); OP.toast('관심 프로젝트에서 뺐습니다.');
   });
   render();

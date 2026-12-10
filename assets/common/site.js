@@ -253,7 +253,7 @@
 
   /* ── 관심 프로젝트 (2026-12-10): 프로젝트 상세의 하트. 계정별로 프로젝트 번호(PRJ-…)를 저장 (데모: 이 브라우저 localStorage op.fav) */
   // 예시 계정은 처음 한 번 관심 프로젝트 예시를 넣어 둠 (2026-12-10). 지우면 다시 생기지 않음
-  var FAV_DEMO = { 'client@omicspharm.test': ['PRJ-2026-0028', 'PRJ-2026-0013'], 'partner@omicspharm.test': ['PRJ-2026-0046', 'PRJ-2026-0023', 'PRJ-2026-0014'] };
+  var FAV_DEMO = { 'partner@omicspharm.test': ['PRJ-2026-0046', 'PRJ-2026-0023', 'PRJ-2026-0014'] };
   OP.favs = function () {
     var s = OP.session(); if (!s) return [];
     var m = {}; try { m = JSON.parse(localStorage.getItem('op.fav') || '{}'); } catch (e) {}
