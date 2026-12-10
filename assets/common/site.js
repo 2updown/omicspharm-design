@@ -90,14 +90,14 @@
     canQuote: function () { return OP.partnerVerified(); },
     isPartner: function () { var s = OP.session(); return !!s && s.role === 'partner'; },
     // 미인증 분석파트너 안내: 사업자등록증을 아직 안 올렸으면 업로드 안내, 올렸으면 확인 중 안내
-    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizDoc ? '제출하신 사업자등록증을 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.' : '사업자등록증을 올리면 OmicsPharm이 기관 정보 및 사업자등록증을 확인한 뒤 인증해 드립니다.'; },
+    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizAsk ? '요청 사유를 확인하고 파트너 인증 정보를 다시 제출해 주세요.' : a.bizDoc ? '제출하신 정보를 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.' : '파트너 인증에서 기관 정보와 분석 서비스 정보를 제출하면 OmicsPharm이 확인한 뒤 인증해 드립니다.'; }, // 2026-12-10 인증 기준 = 사업자등록증 + 분석 서비스
     // 미인증 분석파트너가 견적서 작성을 누르면 띄우는 인증 안내 팝업 (위시켓 '프로젝트 지원이 처음이신가요?' 참고)
-    // 필수: 기본 정보(가입 시) + 사업자등록증. 제공 분석 서비스는 선택이라 진행률에 넣지 않음 (견적 제출 후 컨설턴트가 입력 요청)
+    // 필수 2개 (2026-12-10): 파트너 정보(가입 기본정보) + 파트너 인증 정보 제출(기관 정보·사업자등록증, 분석 서비스). 파트너 정보는 가입 때 채워져 보통 완료 → 막대 50%부터
     verifyGate: function () {
       var old = document.querySelector('.op-gate'); if (old) old.remove();
       var s = OP.session(), a = (s && OP.account(s.email)) || {};
       var prof = a.profileDone !== false;
-      // 필수 2개(파트너 정보 · 사업자등록증 인증) 중 완료 비율. 100%는 인증 완료라 팝업에는 0·50%만 보임 (2026-12-09 가입 메일 인증 없앰, 휴대폰 본인인증으로 대신)
+      // 완료 비율. 100%는 인증 완료라 팝업에는 0·50%만 보임. 두 번째 항목은 상태 표시: 제출 전 / 검토 중 / 다시 제출 필요
       var pct = OP.partnerVerified() ? 100 : Math.round((prof ? 1 : 0) / 2 * 100);
       var item = function (done, label, href, sub) {
         return done ? '<span class="gi done"><i class="ck"></i>' + label + (sub ? '<em>' + sub + '</em>' : '') + '</span>'
@@ -110,8 +110,7 @@
         '<p>인증이 완료되면 견적서 작성·제출, 비공개 프로젝트 열람,<br>프로젝트 매칭·계약을 이용할 수 있습니다.</p>' +
         '<div class="bar"><span class="gtip">인증 필수 정보 <b>' + pct + '%</b> 완료</span><span class="fill" style="width:' + pct + '%"></span></div>' +
         '<div class="list">' + item(prof, '파트너 정보 등록', 'mypage-account.html') +
-          item(false, '사업자등록증 업로드', 'mypage-verify.html') +
-          '<a class="gi opt" href="mypage-verify.html#svc"><i class="pl"></i>제공 분석 서비스 입력(선택)<i class="go"></i></a></div></div>'; // 인증 전에는 분석 서비스 정보도 파트너 인증 화면에서
+          '<a class="gi' + (a.bizAsk ? ' ask' : a.bizDoc ? ' wait' : '') + '" href="mypage-verify.html"><i class="pl"></i>파트너 인증 정보 제출' + (a.bizAsk ? '<em>다시 제출 필요</em>' : a.bizDoc ? '<em>검토 중</em>' : '') + '<i class="go"></i></a></div></div>'; // 기관 정보·사업자등록증 + 분석 서비스 (한 화면에서 제출)
       var close = function () { m.remove(); document.removeEventListener('keydown', key); };
       var key = function (e) { if (e.key === 'Escape') close(); };
       m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.x')) close(); });
@@ -119,7 +118,7 @@
       document.body.appendChild(m); m.querySelector('.x').focus();
     },
     hasBizDoc: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return !!a.bizDoc; },
-    UNVERIFIED_MSG: '인증된 분석파트너만 이용할 수 있습니다. OmicsPharm이 기관 정보 및 사업자등록증을 확인한 뒤 인증해 드립니다.',
+    UNVERIFIED_MSG: '인증된 분석파트너만 이용할 수 있습니다. OmicsPharm이 기관 정보와 분석 서비스 정보를 확인한 뒤 인증해 드립니다.',
     // 가입 메일 인증은 없음 (2026-12-09: 가입 시 휴대폰 본인인증 필수, 이메일은 중복 확인만)
     clientGate: function () { var s = OP.session(); return !s ? 'login' : s.role !== 'client' ? 'deny' : 'ok'; },
     // 클라이언트 전용 페이지 맨 위에서 호출: 조건이 안 되면 로그인 또는 메인으로 돌려보낸다

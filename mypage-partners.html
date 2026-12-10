@@ -9,12 +9,12 @@
      파트너 인증 검토: 목록(상태별) → 상세(기관 정보 · 사업자등록증 [보기] [인증 완료] [재제출 요청]).
      재제출 요청은 클라이언트 사업자등록증 재제출 요청(mypage-request.html)과 같은 방식. 규칙: docs/partner-verification.md
      데모: 로그인 가능한 분석파트너(partner@omicspharm.test)는 계정 값(op.accounts)을, 가상 파트너는 op.partnerReview를 바꾼다 -->
-<link rel="stylesheet" href="assets/common/site.css?v=20261116c">
+<link rel="stylesheet" href="assets/common/site.css?v=20261210a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210n">
-<script src="assets/common/site.js?v=20261210a"></script>
+<script src="assets/common/site.js?v=20261210b"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261210b"></script>
+<script src="assets/common/mypage.js?v=20261210c"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/manage.js?v=20261112a"></script>
 <script src="assets/common/svc-spec.js?v=20261030a"></script>
@@ -190,7 +190,7 @@
     var act = o.st === 'review'; // 검토 중일 때만 [인증 완료] [재제출 요청]
     var note = o.st === 'ask' ? '재제출 요청 ' + ymd(o.ask.at) + '' + '\n사유: ' + o.ask.note + '\n분석파트너가 보완해 다시 제출하면 알림으로 알려드립니다.'
       : o.st === 'ok' ? ymd(o.okAt) + '에 인증된 분석파트너입니다.'
-      : o.st === 'none' ? '사업자등록증을 아직 올리지 않았습니다.' : '';
+      : o.st === 'none' ? '파트너 인증 정보를 아직 제출하지 않았습니다.' : '';
     var row = function (l, v) { return '<div class="field"><div class="flabel">' + l + '</div><div class="fbody">' + v + '</div></div>'; };
     var kv = function (k, v) { return '<div class="k">' + k + '</div><div>' + v + '</div>'; };
     $('#card').innerHTML =
