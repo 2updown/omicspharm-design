@@ -46,6 +46,7 @@
   .mkrow input:checked { background-image:url(assets/auth/checkbox-on.svg); }
   .flabel small { margin-left:4px; font-size:12px; font-weight:400; color:var(--gray-500); }
   .help { font-size:12px; line-height:18px; color:var(--gray-500); }
+  #rowMail .help { padding-left:4px; } /* 이메일 값(.val 좌우 4)과 왼쪽 맞춤 */
   .help a { color:inherit; text-decoration:underline; text-underline-offset:2px; } .help a:hover { color:var(--teal-600); }
   .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   .help.bad { color:var(--red-600); } /* 규칙 안내 문구를 그대로 빨갛게 (같은 문장을 오류로 한 번 더 띄우지 않음) */
@@ -165,7 +166,7 @@
           <div class="field"><label class="flabel" for="name">이름<span class="req">*</span></label><div class="fbody"><input class="inp" id="name" placeholder="이름" autocomplete="name" disabled></div></div>
           <div class="field"><label class="flabel" for="nick">닉네임<span class="req">*</span></label><div class="fbody"><input class="inp" id="nick" placeholder="닉네임"></div></div>
           <!-- 이름·휴대폰 번호: 가입 때 본인인증한 값. 바꿀 때도 본인인증 (2026-12-09) -->
-          <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><input class="inp" id="vPhone" aria-label="휴대폰 번호" disabled><button type="button" class="btn line" id="phBtn">번호 변경</button></div><p class="help">이름과 휴대폰 번호는 본인인증으로만 바꿀 수 있습니다.</p></div></div>
+          <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><input class="inp" id="vPhone" aria-label="휴대폰 번호" disabled><button type="button" class="btn line" id="phBtn">번호 변경</button></div></div></div>
           <div class="field"><label class="flabel" for="org">소속(기관·회사)<span class="req">*</span></label><div class="fbody"><input class="inp" id="org" placeholder="소속 검색 또는 입력"><p class="help" id="orgHelp" hidden>인증된 소속은 직접 수정할 수 없습니다. 변경이 필요하면 문의하기로 알려 주세요.</p></div></div>
           <div class="field"><label class="flabel" for="dept">부서<span class="req">*</span></label><div class="fbody"><input class="inp" id="dept" placeholder="부서 검색 또는 입력"></div></div>
           <!-- 국가: 회원가입과 같은 선택지 (기존 사이트도 가입 후 변경 가능) -->
