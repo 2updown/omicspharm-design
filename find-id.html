@@ -10,7 +10,7 @@
      없으면 같은 결과 화면에서 문구만 '회원님의 정보와 일치하는 아이디가 없습니다.' -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261210a">
 <link rel="stylesheet" href="assets/auth/auth.css?v=20261117a">
-<script src="assets/common/site.js?v=20261210d"></script>
+<script src="assets/common/site.js?v=20261210e"></script>
 <script src="assets/auth/auth.js?v=20261112a"></script>
 <style>
   .auth-inner[hidden], .fid-done .op-ibox[hidden] { display:none; }
@@ -19,10 +19,9 @@
   .fid-done .btn-action { width:100%; }
   /* 휴대폰 인증번호 (2026-12-10, 문자 인증번호. 회원가입과 같은 한 줄: [국가번호] [번호] [인증번호 받기]) */
   #smsBtn, #codeBtn { flex:none; display:inline-flex; align-items:center; justify-content:center; width:120px; min-width:0; padding:0; }
-  #smsBtn.done, #codeBtn:disabled { border-color:var(--gray-300); color:var(--gray-500); background:var(--gray-100, #f5f5f5); cursor:default; }
-  #f-code .input { position:relative; }
+  #smsBtn.done { border-color:var(--gray-300); color:var(--gray-500); background:var(--gray-100, #f5f5f5); cursor:default; }
+  #f-code[hidden] { display:none; }
   #f-code .timer { flex:none; font-size:14px; line-height:20px; color:var(--red-600); }
-  #f-code .ok { font-size:12px; line-height:18px; color:var(--teal-600); }
   @media (max-width:640px) { #smsBtn, #codeBtn { width:96px; font-size:14px; } }
 </style>
 </head>
@@ -51,7 +50,6 @@
             </div>
             <div class="field" id="f-code" hidden><label for="code">인증번호<span class="req">*</span></label>
               <div class="with-btn"><div class="input"><input id="code" type="text" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리" autocomplete="one-time-code"><span class="timer" id="timer">03:00</span></div><button type="button" class="btn-outline" id="codeBtn">확인</button></div>
-              <p class="ok" id="codeOk" hidden>인증되었습니다.</p>
             </div>
           </div>
           <button class="btn-action" type="submit">아이디 찾기</button>
@@ -78,26 +76,9 @@
   var nameIn = $('#name'), PH = $('#ph'); // 'name'은 window.name과 겹쳐서 nameIn
   nameIn.addEventListener('input', function () { AUTH.setError($('#f-name'), ''); });
   OP.phoneInput(PH); // 한 칸, 하이픈 자동
-  PH.addEventListener('input', function () { AUTH.setError($('#f-phone'), ''); if (sent || verified) reset(); });
-  // 휴대폰 인증번호 (데모): [인증번호 받기] → 6자리 입력, 3분 → [확인]. 데모 번호 123456. 번호를 바꾸면 처음부터
-  var sent = false, verified = false, left = 0, tick = null, CODE = '123456';
-  var fmt = function (n) { return ('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + n % 60).slice(-2); };
-  function reset() { sent = verified = false; clearInterval(tick); $('#f-code').hidden = true; $('#code').value = ''; $('#code').disabled = false; $('#codeBtn').disabled = false; $('#codeOk').hidden = true; $('#timer').hidden = false; var b = $('#smsBtn'); b.textContent = '인증번호 받기'; b.classList.remove('done'); b.removeAttribute('aria-disabled'); PH.readOnly = false; AUTH.setError($('#f-code'), ''); }
-  $('#smsBtn').addEventListener('click', function () {
-    if (verified) return;
-    if (!OP.phoneOk(PH.value)) { AUTH.setError($('#f-phone'), '휴대폰 번호를 정확히 입력해주세요.'); PH.focus(); return; }
-    sent = true; left = 180; $('#f-code').hidden = false; $('#timer').textContent = fmt(left); $('#code').value = ''; AUTH.setError($('#f-code'), ''); $('#code').focus();
-    this.textContent = '재전송'; clearInterval(tick);
-    tick = setInterval(function () { left--; $('#timer').textContent = fmt(Math.max(left, 0)); if (left <= 0) { clearInterval(tick); AUTH.setError($('#f-code'), '인증 시간이 지났습니다. 재전송을 눌러 주세요.'); } }, 1000);
-    OP.toast('인증번호를 보냈습니다. (데모 인증번호 123456)');
-  });
-  $('#code').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); AUTH.setError($('#f-code'), ''); });
-  $('#codeBtn').addEventListener('click', function () {
-    if (left <= 0) { AUTH.setError($('#f-code'), '인증 시간이 지났습니다. 재전송을 눌러 주세요.'); return; }
-    if ($('#code').value !== CODE) { AUTH.setError($('#f-code'), '인증번호가 일치하지 않습니다.'); return; }
-    verified = true; clearInterval(tick); $('#timer').hidden = true; $('#code').disabled = true; this.disabled = true; $('#codeOk').hidden = false;
-    var b = $('#smsBtn'); b.textContent = '인증 완료'; b.classList.add('done'); b.setAttribute('aria-disabled', 'true'); PH.readOnly = true; AUTH.setError($('#f-phone'), '');
-  });
+  // 휴대폰 문자 인증번호 (OP.sms 공통)
+  var SMS = OP.sms({ send: $('#smsBtn'), phone: PH, wrap: $('#f-code'), code: $('#code'), ok: $('#codeBtn'), timer: $('#timer'),
+    phoneErr: function (m) { AUTH.setError($('#f-phone'), m); }, codeErr: function (m) { AUTH.setError($('#f-code'), m); } });
   // 아이디(이메일) 마스킹: 아이디 앞 2자만 보이고 나머지는 *** (도메인은 그대로) 예) hong@omicspharm.com → ho***@omicspharm.com
   function mask(m) { var i = m.indexOf('@'), id = m.slice(0, i); return (id.length > 2 ? id.slice(0, 2) : id.slice(0, 1)) + '***' + m.slice(i); }
   $('#cc').addEventListener('change', function () { PH.placeholder = OP.PH_HINT[this.value] || OP.PH_HINT['+82']; }); // 국가번호에 따라 안내 문구 010/090
@@ -107,7 +88,7 @@
     var nm = nameIn.value.trim(), ok = true;
     if (!nm) { AUTH.setError($('#f-name'), '이름을 입력해주세요.'); ok = false; }
     if (!OP.phoneOk(PH.value)) { AUTH.setError($('#f-phone'), '휴대폰 번호를 정확히 입력해주세요.'); ok = false; }
-    else if (!verified) { AUTH.setError($('#f-phone'), '휴대폰 번호 인증을 해주세요.'); ok = false; }
+    else if (!SMS.verified()) { AUTH.setError($('#f-phone'), '휴대폰 번호 인증을 해주세요.'); ok = false; }
     if (!ok) return;
     // 이름 + 국가번호 + 번호가 모두 같은 계정 (저장 형식: '+82 010-1234-5678')
     var tel = digits($('#cc').value + PH.value), A = OP.accounts();

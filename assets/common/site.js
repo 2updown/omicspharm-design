@@ -288,6 +288,37 @@
     var d = function (v) { return String(v || '').replace(/\D/g, ''); }, t = d(tel), A = OP.accounts();
     return !!t && Object.keys(A).some(function (k) { return k !== except && d(A[k].phone) === t; });
   };
+  // 휴대폰 문자 인증번호 (2026-12-10, 본인인증 창 대신. 아이디 찾기·회원가입·내 정보 관리 공통)
+  // [인증번호 받기] → 인증번호 칸이 열리고 3분 → [확인]. 맞으면 인증번호 칸이 사라지고 버튼 '인증 완료', 번호 잠금. 데모 인증번호 123456
+  // o: { send, phone, wrap(인증번호 칸), code, ok(확인 버튼), timer, phoneErr(msg), codeErr(msg), check(번호) → 오류 문구 또는 '', done(번호) }
+  OP.SMS_DEMO = '123456';
+  OP.sms = function (o) {
+    var sent = false, verified = false, left = 0, tick = null;
+    var fmt = function (n) { return ('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + n % 60).slice(-2); };
+    function reset() {
+      sent = verified = false; clearInterval(tick); o.wrap.hidden = true; o.code.value = ''; o.codeErr('');
+      o.send.textContent = '인증번호 받기'; o.send.classList.remove('done'); o.send.removeAttribute('aria-disabled'); o.phone.readOnly = false;
+    }
+    o.phone.addEventListener('input', function () { o.phoneErr(''); if (sent || verified) reset(); }); // 번호를 고치면 처음부터
+    o.send.addEventListener('click', function () {
+      if (verified) return;
+      var e = !OP.phoneOk(o.phone.value) ? '휴대폰 번호를 정확히 입력해주세요.' : o.check ? o.check(OP.phoneFmt(o.phone.value)) : '';
+      if (e) { o.phoneErr(e); o.phone.focus(); return; }
+      sent = true; left = 180; o.wrap.hidden = false; o.timer.textContent = fmt(left); o.code.value = ''; o.codeErr(''); o.code.focus();
+      o.send.textContent = '재전송'; clearInterval(tick);
+      tick = setInterval(function () { left--; o.timer.textContent = fmt(Math.max(left, 0)); if (left <= 0) { clearInterval(tick); o.codeErr('인증 시간이 지났습니다. 재전송을 눌러 주세요.'); } }, 1000);
+      OP.toast('인증번호를 보냈습니다. (데모 인증번호 ' + OP.SMS_DEMO + ')');
+    });
+    o.code.addEventListener('input', function () { o.code.value = o.code.value.replace(/\D/g, '').slice(0, 6); o.codeErr(''); });
+    o.ok.addEventListener('click', function () {
+      if (left <= 0) { o.codeErr('인증 시간이 지났습니다. 재전송을 눌러 주세요.'); return; }
+      if (o.code.value !== OP.SMS_DEMO) { o.codeErr('인증번호가 일치하지 않습니다.'); return; }
+      verified = true; clearInterval(tick); o.wrap.hidden = true; // 인증되면 인증번호 칸은 없앰
+      o.send.textContent = '인증 완료'; o.send.classList.add('done'); o.send.setAttribute('aria-disabled', 'true'); o.phone.readOnly = true; o.phoneErr('');
+      if (o.done) o.done(OP.phoneFmt(o.phone.value));
+    });
+    return { verified: function () { return verified; }, reset: reset };
+  };
   OP.phoneParse = function (v) { var m = String(v || '').match(/^(\+\d+)\s*(.*)$/); return m ? { cc: m[1], n: OP.phoneFmt(m[2]) } : { cc: '+82', n: '' }; };
   // host 안에 칸을 그린다. { value, disabled, id } → { get(), valid(), el, inputs }
   OP.phoneField = function (host, o) {
