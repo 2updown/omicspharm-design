@@ -151,7 +151,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
       // 파트너 인증 결과 (분석파트너): 재제출 요청 / 인증 완료
       if (ses.role === 'partner') {
         var pa = OP.account(ses.email) || {};
-        if (pa.bizAsk && !pa.verified) L.push({ id: 'pv-ask-' + pa.bizAsk.at, k: '사업자등록증재제출요청', cat: 'project', at: pa.bizAsk.at, t: '요청 사유를 확인하고 파트너 인증 정보를 다시 제출해주세요.', sub: '사유: ' + pa.bizAsk.note, href: 'mypage-verify.html' });
+        if (pa.bizAsk && !pa.verified) L.push({ id: 'pv-ask-' + pa.bizAsk.at, k: '파트너인증재제출요청', cat: 'project', at: pa.bizAsk.at, t: '요청 사유를 확인하고 파트너 인증 정보를 다시 제출해주세요.', sub: '사유: ' + pa.bizAsk.note, href: 'mypage-verify.html' });
         // 분석 서비스 정보 입력 요청 알림 없앰 (2026-12-11)
         if (OP.partnerVerified() && pa.bizOkAt) L.push({ id: 'pv-ok-' + pa.bizOkAt, k: '파트너인증', cat: 'project', at: pa.bizOkAt, t: '파트너 인증이 완료되었습니다. 견적서 작성과 비공개 프로젝트 열람이 가능합니다.', href: 'mypage-verify.html' });
       }
@@ -168,7 +168,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
             if (p.verified || (PR[p.key] && PR[p.key].st && PR[p.key].st !== 'review')) return;
             at = new Date(2026, 9, 8, 10, 0).getTime();
           }
-          L.push({ id: 'pv-rv-' + p.key + '-' + at, k: re ? '사업자등록증재제출' : '파트너인증요청', cat: 'project', at: at,
+          L.push({ id: 'pv-rv-' + p.key + '-' + at, k: re ? '파트너인증재제출' : '파트너인증요청', cat: 'project', at: at,
             t: re ? J(org, '이', '가') + ' 파트너 인증 정보를 다시 제출했습니다. 확인 후 인증 처리해주세요.' : J(org, '이', '가') + ' 파트너 인증을 요청했습니다. 기관 정보와 분석 서비스 정보를 확인해주세요.', href: h });
         });
       }
