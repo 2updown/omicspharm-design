@@ -37,6 +37,7 @@
   .pass-box .gfield { display:flex; flex-direction:column; gap:6px; margin-top:16px; }
   .pass-box label { font-size:14px; font-weight:500; line-height:20px; }
   .pass-box .inp { max-width:none; }
+  .mkt-box { max-width:560px; } .mkt-box .mkt-body { margin-top:12px; max-height:56vh; overflow:auto; font-size:13px; line-height:20px; color:var(--gray-700); } /* 마케팅 동의 전문 (2026-12-11) */
   .pass-box .demo { margin-top:8px; font-size:12px; line-height:18px; color:var(--gray-500); }
   /* 번호 변경 창 (2026-12-10 문자 인증번호): [새 번호][인증번호 받기] → [인증번호 + 타이머][확인]. 인증되면 인증번호 칸은 사라짐 */
   .pass-box .srow { display:flex; gap:8px; }
@@ -395,7 +396,8 @@
   });
   $('#mktView').addEventListener('click', function () {
     var m = document.createElement('div'); m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = '<div class="box"><h3>[선택] 마케팅 정보 수신 동의</h3><p>내용 준비 중입니다.</p><div class="btns"><button type="button" class="no">닫기</button></div></div>'; // 마케팅 담당자 전달 후 내용 넣기 (회원가입과 같은 내용)
+    m.innerHTML = '<div class="box mkt-box"><h3>[선택] 마케팅 정보 수신 동의</h3><div class="mkt-body">불러오는 중…</div><div class="btns"><button type="button" class="no">닫기</button></div></div>'; // 회원가입과 같은 내용 (assets/policy/marketing.html, 2026-12-11)
+    fetch('assets/policy/marketing.html?v=20261211a').then(function (r) { return r.text(); }).then(function (t) { var b = m.querySelector('.mkt-body'); if (b) b.innerHTML = t; }).catch(function () { var b = m.querySelector('.mkt-body'); if (b) b.textContent = '내용을 불러오지 못했습니다.'; });
     m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('no')) m.remove(); });
     document.body.appendChild(m); m.querySelector('.no').focus();
   });
