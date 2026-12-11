@@ -9,13 +9,13 @@
      목록(소속 · 검색 / No · 소속 · 부서 · 성함 · 닉네임 · 이메일 · 연락처 · 의뢰 프로젝트 · 상세보기) → 상세('(이름) 프로젝트 리스트': 기본 정보 + 프로젝트 표).
      예시 클라이언트는 모두 가상 값. 데모 클라이언트(client@omicspharm.test)는 이 브라우저의 의뢰도 함께 보임 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261211a">
-<link rel="stylesheet" href="assets/common/mypage.css?v=20261211x">
+<link rel="stylesheet" href="assets/common/mypage.css?v=20261211y">
 <script src="assets/common/site.js?v=20261211b"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
 <script src="assets/common/mypage.js?v=20261211e"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
-<script src="assets/common/manage.js?v=20261112a"></script>
+<script src="assets/common/manage.js?v=20261211a"></script>
 </head>
 <body>
 <div data-op-gnb></div>
@@ -84,7 +84,7 @@
       '<p class="mg-sub">클라이언트 기본 정보</p>' +
       '<div class="mg-info">' + kv('이메일', c.email) + kv('소속', c.org) + kv('부서', c.dept) + kv('연락처', M.tel(c.tel)) + kv('담당업무', c.job) + kv('닉네임', c.nick) + kv('국가', c.country) + kv('연구분야', c.field) + '</div>' +
       '<div id="pt"></div>';
-    M.projTable($('#pt'), projectsOf(c));
+    M.projTable($('#pt'), projectsOf(c), '프로젝트'); // 제목 옆 총 n건 (2026-12-11)
   }
 })();
 </script>

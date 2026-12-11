@@ -348,6 +348,10 @@ span.tbtn { cursor:default; }
 .mg-head a img { width:20px; height:20px; }
 .mg-head h3 { font-size:18px; font-weight:600; line-height:26px; } .mg-head h3 em { font-style:normal; color:var(--teal-600); }
 .mg-sub { font-size:15px; font-weight:600; }
+/* 회원 관리 상세 간격 (2026-12-11, 피그마와 같게): 제목→표 12, 표→[재제출 요청][인증 완료] 16, 프로젝트 제목 옆 총 n건 */
+.mg-sub + .mg-info, .mg-sub + .tbl { margin-top:-12px; }
+.v-acts { margin-top:-8px !important; }
+.mg-ptitle { display:flex; align-items:baseline; gap:8px; }
 .mg-info { display:grid; grid-template-columns:140px 1fr 140px 1fr; border-top:2px solid #000; font-size:14px; line-height:20px; }
 .mg-info > * { padding:12px 14px; border-bottom:1px solid var(--gray-200); min-width:0; word-break:break-all; }
 .mg-info .k { background:var(--gray-100); font-weight:500; }

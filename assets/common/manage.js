@@ -26,14 +26,14 @@
   }
 
   // 프로젝트 표 + 필터 (분석 서비스 · 모집상태 · 진행상태 · 의뢰명 검색)
-  function projTable(host, rows) {
+  function projTable(host, rows, title) { // title: 있으면 제목 옆에 총 n건 (2026-12-11)
     host.classList.add('mg-proj');
-    host.innerHTML =
+    host.innerHTML = (title ? '<div class="mg-ptitle"><p class="mg-sub">' + esc(title) + '</p><p class="mg-total">총 <b data-n>0</b>건</p></div>' : '') +
       '<div class="mg-filter"><select class="mg-sel" data-f="svc"><option value="">분석 서비스</option>' + SVCS.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select>' +
         '<select class="mg-sel" data-f="open"><option value="">모집상태</option><option value="1">모집중</option><option value="0">모집마감</option></select>' +
         '<select class="mg-sel" data-f="stage"><option value="">진행상태</option>' + STAGES.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select>' +
         '<form class="mg-q" role="search" data-go><input type="search" placeholder="의뢰명 검색" data-f="q" autocomplete="off" aria-label="의뢰명 검색"><button type="submit" aria-label="검색"><img src="assets/find/ic-search.svg" alt=""></button></form></div>' +
-      '<p class="mg-total">총 <b data-n>0</b>건</p>' +
+      (title ? '' : '<p class="mg-total">총 <b data-n>0</b>건</p>') +
       '<div class="mg-wrap"><table class="mg-tbl"><thead><tr><th class="c">No</th><th>분석 서비스</th><th>의뢰명</th><th>모집기간(상태)</th><th>희망완료일</th><th>희망가격</th><th>등록일</th><th>결과 보고서</th><th>진행상태</th><th class="c">상세보기</th></tr></thead><tbody data-b></tbody></table></div>';
     var $ = function (s) { return host.querySelector(s); };
     var draw = function () {
