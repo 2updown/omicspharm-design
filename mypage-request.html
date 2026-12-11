@@ -1041,7 +1041,7 @@
   function mailModal(s, plain) {
     var KEY = ['단백체', '대사체', '유전체', '전사체', 'Olink', '바이오의약품', '기타']; // 의뢰 등록과 같은 7개 (2026-11-02 기타 추가)
     var svcName = function (x) { return x === '바이오의약품' ? '바이오의약품·ADC' : x === 'Olink' ? 'Olink 분석' : x + ' 분석'; }; // 의뢰 등록의 서비스 이름 그대로 (2026-11-02)
-    var TABS = plain ? [['all', '인증 분석파트너'], ['join', '참여 중']] : [['rec', '추천'], ['info', '정보 부족'], ['join', '참여 중']];
+    var TABS = plain ? [['all', '인증 분석파트너'], ['join', '참여 중']] : [['rec', '추천'], ['join', '참여 중']] /* '정보 부족' 탭 삭제 (2026-12-11): 인증 때 분석 서비스 필수라 세부 항목 미입력이 없고, 서비스 미등록 곳은 [견적 제안 보내기]로 */;
     var GROUP = { rec: ['ok', 'chk', 'miss'], info: ['none', 'other'] };
     var AG = [], picked = {}, tab = plain ? 'all' : 'rec', q = { svc: plain ? (KEY.filter(function (k) { return String(r.svc).indexOf(k) > -1; })[0] || '') : '', kw: '' }, open = {} /* 견적 제안 보내기: 의뢰한 서비스를 기본 선택 (2026-11-04) */, busy = !plain && !aiRun();
     // 참여 중 = 견적을 제출했거나(수정 요청 포함) 거절한 곳. 아직 제출 전(작성 대기·임시저장)이면 원래 분류(추천·정보 부족)에 그대로 (2026-10-28)
