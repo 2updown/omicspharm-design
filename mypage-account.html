@@ -183,6 +183,10 @@
           <div class="field"><label class="flabel" for="dept">부서<span class="req">*</span></label><div class="fbody"><input class="inp" id="dept" placeholder="부서 검색 또는 입력"></div></div>
           <!-- 국가: 회원가입과 같은 선택지 (기존 사이트도 가입 후 변경 가능) -->
           <div class="field"><label class="flabel" for="country">국가<span class="req">*</span></label><div class="fbody"><select class="inp" id="country"><option>South Korea</option><option>United States</option><option>Japan</option><option>China</option><option>Other</option></select></div></div>
+          <!-- 마케팅 정보 수신 (2026-12-11): 기본 정보와 함께 [저장하기]로 반영. 가입 때 [선택] 마케팅 동의 = 두 채널 모두 동의 -->
+          <div class="field" id="rowMkt"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
+            <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
+            <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div></div></div>
         </div>
         <div class="actions"><button type="submit" class="btn primary lg">저장하기</button></div>
       </form>
@@ -208,15 +212,6 @@
       <div class="op-ibox simple hl" id="docLock" style="--ibt:#000" hidden><p class="t"><span>OmicsPharm 확인이 완료된 기관 정보와 사업자등록증은 프로젝트 등록·계약에 사용되어 직접 수정할 수 없습니다. 변경이 필요하면 <a href="contact.html?type=service">문의하기</a>로 알려 주세요.</span></p></div>
     </section>
 
-    <!-- 수신 동의 설정 (2026-12-09, 12-11 채널별): 가입 때 [선택] 마케팅 동의 = 세 채널 모두 동의. 여기서 채널별로 바꾸고, 바꾸면 바로 저장하고 처리 일자를 토스트로 알려 줌 -->
-    <section class="card">
-      <div class="card-head"><h3>수신 동의 설정</h3></div>
-      <div class="tbl">
-        <div class="field"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
-          <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
-          <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div></div></div>
-      </div>
-    </section>
 
     <section class="card">
       <div class="card-head"><h3>비밀번호 변경</h3></div>
@@ -387,28 +382,23 @@
     });
   });
 
-  // 수신 동의 설정: 바꾸면 바로 저장, 처리 일자 안내 (동의·철회 모두)
+  // 마케팅 정보 수신 (2026-12-11): 체크는 화면에서만 바뀌고 기본 정보 [저장하기]로 반영. 저장할 때 바뀌었으면 처리 일자와 결과를 안내 (정보통신망법)
   var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
-  // 수신 동의 (2026-12-11): [마케팅 정보 수신 동의]를 체크해야 채널(이메일·문자)을 고를 수 있음. 동의하면 두 채널 모두 체크로 시작, 채널을 다 끄면 동의도 해제
-  var CH = { email: '이메일', sms: '문자' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // 카카오톡은 동의서에만 (수신 설정에는 이메일·문자, 2026-12-11)
+  var CH = { email: '이메일', sms: '문자' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // 카카오톡은 동의서에만
   var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
-  function showMkt() {
-    var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt;
-    [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; i.disabled = !a.mkt; });
+  var mktUI = function () { var c = {}; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { c[i.dataset.ch] = i.checked; }); return { on: $('#mkt').checked && (c.email || c.sms), ch: c }; };
+  function syncMkt() { var on = $('#mkt').checked; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.disabled = !on; if (!on) i.checked = false; }); }
+  function showMkt() { var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; }); syncMkt(); }
+  showMkt(); if (me.s.role === 'admin') $('#rowMkt').hidden = true; // 컨설턴트(셀키 발급 계정)는 해당 없음
+  $('#mkt').addEventListener('change', function () { if (this.checked) [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = true; }); syncMkt(); });
+  $('#mktCh').addEventListener('change', function () { var u = mktUI(); if (!u.ch.email && !u.ch.sms) { $('#mkt').checked = false; syncMkt(); } }); // 채널을 다 끄면 동의도 해제
+  function saveMkt() { // 바뀌었으면 저장하고 안내 문장 반환
+    var a = OP.account(email) || {}, u = mktUI(), old = chOf();
+    var same = !!a.mkt === !!u.on && (!u.on || (old.email === !!u.ch.email && old.sms === !!u.ch.sms)); if (same) return '';
+    var at = Date.now(); OP.saveAccount(email, { mkt: !!u.on, mktCh: u.on ? { email: !!u.ch.email, sms: !!u.ch.sms } : NONE, mktAt: at });
+    var list = Object.keys(CH).filter(function (k) { return u.ch[k]; }).map(function (k) { return CH[k]; }).join('·');
+    return ymd(at) + (u.on ? ' 마케팅 정보 수신 동의(' + list + ')가 처리되었습니다.' : ' 마케팅 정보 수신 동의 철회가 처리되었습니다.');
   }
-  showMkt();
-  $('#mkt').addEventListener('change', function () {
-    var on = this.checked, at = Date.now();
-    OP.saveAccount(email, { mkt: on, mktCh: on ? ALL : NONE, mktAt: at }); showMkt();
-    OP.toast(ymd(at) + (on ? ' 마케팅 정보 수신에 동의했습니다.' : ' 마케팅 정보 수신 동의를 철회했습니다.')); // 처리 결과 알림 (정보통신망법)
-  });
-  $('#mktCh').addEventListener('change', function (e) {
-    var i = e.target.closest('input[data-ch]'); if (!i) return;
-    var c = Object.assign({}, chOf()), at = Date.now(); c[i.dataset.ch] = i.checked;
-    var any = c.email || c.sms;
-    OP.saveAccount(email, { mktCh: any ? c : NONE, mkt: any, mktAt: at }); showMkt();
-    OP.toast(ymd(at) + ' ' + (any ? CH[i.dataset.ch] + (i.checked ? ' 수신에 동의했습니다.' : ' 수신 동의를 철회했습니다.') : '마케팅 정보 수신 동의를 철회했습니다.'));
-  });
 
   // 사업자등록증 (클라이언트, 프로젝트 등록·계약에 사용)
   // - 확인 전: 자유롭게 변경·삭제
@@ -484,8 +474,9 @@
     var data = { name: n.value.trim(), nick: nk.value.trim(), country: $('#country').value, org: o.value.trim(), dept: $('#dept').value.trim(), photo: photo }; // 휴대폰 번호는 문자 인증으로만 바뀜 (위 [번호 변경])
     OP.saveAccount(email, data);
     OP.saveOrg(data.org, data.dept);
+    var mk = saveMkt(); showMkt();
     refresh(); vrole(); rule();
-    OP.toast('회원 정보가 저장되었습니다.');
+    OP.toast('회원 정보가 저장되었습니다.' + (mk ? ' ' + mk : ''));
   });
   // 기관 정보 (클라이언트): 확인 완료 후에는 저장 버튼이 숨겨짐
   $('#fOrg').addEventListener('submit', function (e) {
