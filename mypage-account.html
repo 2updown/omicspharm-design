@@ -51,6 +51,7 @@
   .pass-box .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   /* 수신 동의 설정 (2026-12-09) */
   .mkrow { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
+  .mkt-date { margin-top:8px; }
   .mkrow.sub { margin-top:8px; gap:8px 16px; } /* 채널: 마케팅 정보 수신 동의를 체크해야 고를 수 있음. 동의와 왼쪽 맞춤 (2026-12-11) */
   .mkrow input:disabled { opacity:.4; cursor:default; } .mkrow input:disabled + * , .mkrow label:has(input:disabled) { color:var(--gray-400); cursor:default; }
   .mkrow label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
@@ -186,7 +187,8 @@
           <!-- 마케팅 정보 수신 (2026-12-11): 기본 정보와 함께 [저장하기]로 반영. 가입 때 [선택] 마케팅 동의 = 두 채널 모두 동의 -->
           <div class="field" id="rowMkt"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
             <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
-            <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div></div></div>
+            <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div>
+            <p class="help mkt-date" id="mktDate" hidden></p></div></div>
         </div>
         <div class="actions"><button type="submit" class="btn primary lg">저장하기</button></div>
       </form>
@@ -388,7 +390,8 @@
   var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
   var mktUI = function () { var c = {}; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { c[i.dataset.ch] = i.checked; }); return { on: $('#mkt').checked && (c.email || c.sms), ch: c }; };
   function syncMkt() { var on = $('#mkt').checked; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.disabled = !on; if (!on) i.checked = false; }); }
-  function showMkt() { var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; }); syncMkt(); }
+  function showMkt() { var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; }); syncMkt();
+    var d = $('#mktDate'); d.hidden = !a.mktAt; if (a.mktAt) d.textContent = ymd(a.mktAt) + (a.mkt ? ' 수신 동의' : ' 수신 동의 철회'); } // 마지막 처리 일자 (2026-12-11)
   showMkt(); if (me.s.role === 'admin') $('#rowMkt').hidden = true; // 컨설턴트(셀키 발급 계정)는 해당 없음
   $('#mkt').addEventListener('change', function () { if (this.checked) [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = true; }); syncMkt(); });
   $('#mktCh').addEventListener('change', function () { var u = mktUI(); if (!u.ch.email && !u.ch.sms) { $('#mkt').checked = false; syncMkt(); } }); // 채널을 다 끄면 동의도 해제
