@@ -152,7 +152,7 @@
     '결과보고서, 견적서, 계약서 등 프로젝트 자료는 탈퇴 후 열람·다운로드할 수 없으니 필요한 자료는 미리 저장해주세요.'
   ];
   if (partner) N.push('분석파트너 인증 정보는 삭제되며, 다시 가입하면 인증을 새로 받아야 합니다. 계약된 견적은 계약 이력과 함께 보관됩니다.'); // 미선정·거절·임시저장 견적은 삭제 (2026-10-30)
-  N.push('관계 법령에 따라 계약·거래 기록은 정해진 기간 동안 보관되며, 탈퇴 후 7일 동안은 같은 이메일로 다시 가입할 수 없습니다.');
+  N.push('관계 법령에 따라 계약·거래 기록은 정해진 기간 동안 보관되며, 탈퇴 후 7일 동안은 같은 이메일과 휴대폰 번호로 다시 가입할 수 없습니다.');
   $('#notice').innerHTML = N.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
     '<li class="strong">회원 탈퇴 후에는 이전 계정 및 프로젝트 데이터를 복구할 수 없습니다.</li>';
 
@@ -218,7 +218,7 @@
     if (first) { first.focus(); return; }
     OP.my.confirm('정말 탈퇴하시겠습니까?', '탈퇴하면 계정과 프로젝트 자료를 복구할 수 없습니다.', '탈퇴', function () {
       // 데모: 가입한 계정은 지우고, 데모 계정(SEED)은 로그아웃만
-      try { var all = JSON.parse(localStorage.getItem('op.accounts') || '{}'); if (!/@omicspharm\.test$/.test(email)) { delete all[email]; localStorage.setItem('op.accounts', JSON.stringify(all)); var L = JSON.parse(localStorage.getItem('op.left') || '{}'); L[email] = Date.now(); localStorage.setItem('op.left', JSON.stringify(L)); } } catch (e2) {} // 탈퇴 기록: 7일 동안 같은 이메일 재가입 불가 (2026-10-21 확정)
+      try { var all = JSON.parse(localStorage.getItem('op.accounts') || '{}'); if (!/@omicspharm\.test$/.test(email)) { var tel = String((all[email] || {}).phone || '').replace(/\D/g, ''); delete all[email]; localStorage.setItem('op.accounts', JSON.stringify(all)); var L = JSON.parse(localStorage.getItem('op.left') || '{}'); L[email] = Date.now(); if (tel) { var LP = JSON.parse(localStorage.getItem('op.leftPhone') || '{}'); LP[tel] = Date.now(); localStorage.setItem('op.leftPhone', JSON.stringify(LP)); } /* 휴대폰 번호도 7일 재가입 제한 (2026-12-11) */ var FV = JSON.parse(localStorage.getItem('op.fav') || '{}'); delete FV[email]; localStorage.setItem('op.fav', JSON.stringify(FV)); /* 관심 프로젝트도 삭제 */ localStorage.setItem('op.left', JSON.stringify(L)); } } catch (e2) {} // 탈퇴 기록: 7일 동안 같은 이메일 재가입 불가 (2026-10-21 확정)
       OP.logout();
       OP.flash('그동안 OmicsPharm을 이용해 주셔서 감사합니다.', { title: '회원 탈퇴 완료', type: 'info' });
       location.replace('index.html');

@@ -327,7 +327,11 @@
   PH.addEventListener('input', syncInfo);
   var SMS = OP.sms({ send: $('#smsBtn'), phone: PH, wrap: $('#f-code'), code: $('#code'), ok: $('#codeBtn'), timer: $('#timer'),
     phoneErr: function (m) { AUTH.setError($('#f-phone'), m); }, codeErr: function (m) { AUTH.setError($('#f-code'), m); },
-    check: function (p) { return OP.phoneTaken('+82 ' + p) ? '이미 가입된 휴대폰 번호입니다. 아이디 찾기에서 가입한 계정을 확인해 주세요.' : ''; }, // 같은 휴대폰 번호는 한 계정만
+    check: function (p) {
+      if (OP.phoneTaken('+82 ' + p)) return '이미 가입된 휴대폰 번호입니다. 아이디 찾기에서 가입한 계정을 확인해 주세요.';
+      var lp = (function () { try { return JSON.parse(localStorage.getItem('op.leftPhone') || '{}')[('+82 ' + p).replace(/\D/g, '')]; } catch (e) { return 0; } })();
+      return lp && Date.now() - lp < 7 * 864e5 ? '탈퇴한 휴대폰 번호는 7일이 지나야 다시 가입할 수 있습니다.' : ''; // 탈퇴 후 7일 재가입 제한 (이메일과 같음, 2026-12-11)
+    }, // 같은 휴대폰 번호는 한 계정만
     done: syncInfo });
   // 소속·부서: DB 자동완성 + 직접 입력
   OP.orgCombo($('#org'), $('#dept'));
