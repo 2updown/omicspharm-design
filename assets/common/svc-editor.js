@@ -179,20 +179,23 @@
       IT.querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); });
       L.forEach(function (o, i) {
         if (bad || (only && o !== only)) return;
-        var el = IT.querySelector('.item[data-i="' + i + '"]'), mark = function (id, msg) { bad = { o: o, msg: '서비스 ' + (i + 1) + ' · ' + msg, el: el.querySelector('[data-fd="' + id + '"]') || el }; };
-        if (!o.svc) return mark('', '서비스를 선택해주세요.');
-        if (!o.st) return mark('execution_status', '수행 상태를 선택해주세요.');
-        if ([o.from, o.to].some(function (v) { return v && (+v < 1 || +v > 365); })) return mark('days_min', '표준 소요 기간은 1~365 영업일로 적어주세요.');
-        if (o.from && o.to && +o.from > +o.to) return mark('days_min', '최소 소요 일수가 최대보다 깁니다.');
-        var sp = SPEC[o.svc]; if (!sp) return;
+        // 오류는 모두 모은 뒤 화면 위쪽(입력 순서)에 있는 것부터 알려 줌 (2026-12-11: 수행 상태가 먼저 뜨던 것 수정)
+        var el = IT.querySelector('.item[data-i="' + i + '"]'), errs = [], mark = function (id, msg) { errs.push({ o: o, msg: '서비스 ' + (i + 1) + ' · ' + msg, el: el.querySelector('[data-fd="' + id + '"]') || el }); };
+        var pick = function () { if (!errs.length) return; errs.sort(function (p, q) { return p.el === q.el ? 0 : (p.el.compareDocumentPosition(q.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1); }); bad = errs[0]; };
+        if (!o.svc) { mark('', '서비스를 선택해주세요.'); return pick(); }
+        if (!o.st) mark('execution_status', '수행 상태를 선택해주세요.');
+        if ([o.from, o.to].some(function (v) { return v && (+v < 1 || +v > 365); })) mark('days_min', '표준 소요 기간은 1~365 영업일로 적어주세요.');
+        else if (o.from && o.to && +o.from > +o.to) mark('days_min', '최소 소요 일수가 최대보다 깁니다.');
+        var sp = SPEC[o.svc]; if (!sp) return pick();
         // 세부 항목을 하나라도 입력한 카드는 필수(*) 항목을 모두 채워야 저장. 손대지 않은 카드는 서비스·수행 상태만으로 저장 ('세부 항목 미입력' 표시)
         var touched = hasDetail(o);
         sp.fields.forEach(function (fd) {
-          if (bad || MAP[fd.id] || fd.type === 'text' || fd.type === 'number' || !shown(o, fd)) return;
+          if (MAP[fd.id] || fd.type === 'text' || fd.type === 'number' || !shown(o, fd)) return;
           var v = [].concat(o.f[fd.id] || []).filter(Boolean);
           if (touched && fd.required && !v.length) return mark(fd.id, fd.label + '을(를) 선택해주세요.');
           if (v.indexOf('기타') > -1 && !(o.x[fd.id] || '')) return mark(fd.id, fd.label + '의 기타 내용을 적어주세요.');
         });
+        pick();
       });
       return bad;
     }
