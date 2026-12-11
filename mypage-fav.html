@@ -83,7 +83,7 @@
   var byNo = function (no) { return P.DATA.filter(function (x) { return P.no(x) === no; })[0]; };
 
   function render() {
-    var L = OP.favs().map(byNo).filter(Boolean);
+    var L = OP.favs().map(byNo).filter(function (x) { return x && (!x.priv || canPriv()); }); // 볼 수 없는 비공개 프로젝트는 목록에서 숨김 (2026-12-11, 열람 권한 = 인증 분석파트너·컨설턴트)
     $('#cnt').textContent = '총 ' + L.length + '개';
     $('#list').innerHTML = L.length ? '<div class="list">' + L.map(function (x) {
       var hide = x.priv && !canPriv(), v = function (t) { return hide ? '비공개' : t; };
