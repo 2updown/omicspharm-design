@@ -48,11 +48,8 @@
   .note { font-size:12px; line-height:18px; color:var(--teal-700); font-weight:500; }
   .actions { display:flex; justify-content:flex-end; }
   /* 인증 후: 인증 때 기록된 분석 서비스 정보 (보기 전용) */
-  #svcEdit, #svcView { display:flex; flex-direction:column; gap:24px; } /* 카드 안 간격과 같게 */
-  #svcEdit[hidden], #svcView[hidden] { display:none; }
-  #svcRec .fbody { font-size:13px; line-height:20px; color:var(--gray-600); }
-  #svcRec .fbody b { font-weight:600; color:#000; }
-  #svcRecBox a { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  #svcEdit { display:flex; flex-direction:column; gap:24px; } /* 카드 안 간격과 같게 */
+  #svcEdit[hidden] { display:none; }
   /* 사업자등록증 */
   .doc { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .doc .fname { display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:300px; height:40px; padding:0 12px; border:1px solid var(--gray-300); border-radius:8px; background:var(--gray-50); font-size:14px; color:var(--gray-700); }
@@ -116,7 +113,7 @@
       <div class="op-ibox simple" id="lockBox" hidden><p class="t"><span>인증된 기관 정보는 계약에 사용되어 직접 수정할 수 없습니다. 변경이 필요하면 <a href="contact.html?type=service">문의하기</a>로 알려 주세요.</span></p></div>
     </section>
 
-    <!-- 분석 서비스 정보 (2026-12-09). 인증 전: 입력·수정 (svc-editor.js, [분석 서비스 정보]와 같은 입력). 인증 후: 인증 때 기록(svcOk)을 보기 전용으로 -->
+    <!-- 분석 서비스 정보 (2026-12-09). 인증 전: 입력·수정 (svc-editor.js, [분석 서비스 정보]와 같은 입력). 인증 후에도 수정 가능 (2026-12-11) -->
     <section class="card svc-ed" id="svc">
       <div class="card-head"><h3>2. 분석 서비스 정보<span class="cnt" data-cnt></span></h3><button type="button" class="tbtn xs fold-all" data-fold-all hidden></button></div>
       <div id="svcEdit">
@@ -128,10 +125,6 @@
           <div class="items" data-items></div>
           <button type="button" class="btn add" data-add>+ 서비스 추가</button>
         </form>
-      </div>
-      <div id="svcView" hidden>
-        <div class="tbl" id="svcRec"></div>
-        <div class="op-ibox simple" id="svcRecBox"><p class="t"><span id="svcRecNote"></span></p></div>
       </div>
     </section>
 
@@ -244,19 +237,8 @@
     });
   });
 
-  // 분석 서비스 정보: 인증 전에는 입력 (svc-editor.js), 인증 후에는 인증 때 기록(svcOk)만 보기 전용. 기록이 없는 기존 인증 계정은 지금 등록된 정보로 보여 줌
-  var SE = null;
-  if (!V()) { SE = OP.svcEditor($('#svc'), { email: email, lock: stage() === 'review' }); showDoc(); }
-  else {
-    var rec = acc.svcOk || { at: acc.bizOkAt || 0, list: acc.services || [] };
-    $('#svcEdit').hidden = true; $('#svcView').hidden = false;
-    $('#svc [data-cnt]').textContent = rec.list.length || '';
-    $('#svcRec').innerHTML = rec.list.length ? rec.list.map(function (o, i) {
-      return '<div class="field"><div class="flabel">서비스 ' + (i + 1) + (o.svc ? ' · ' + esc(o.svc) : '') + '</div><div class="fbody"><p>' + OP.svcSummary(o) + '</p></div></div>';
-    }).join('') : '<div class="field"><div class="flabel">서비스</div><div class="fbody"><p>등록된 서비스가 없습니다.</p></div></div>';
-    var d = rec.at ? new Date(rec.at) : null, pad = function (n) { return ('0' + n).slice(-2); };
-    $('#svcRecNote').innerHTML = (d ? d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' : '') + '인증 때 확인된 분석 서비스 정보입니다. 서비스 추가·수정·삭제는 <a href="mypage-service.html">분석 서비스 정보</a>에서 할 수 있습니다.';
-  }
+  // 분석 서비스 정보: 인증 전·후 모두 입력·수정 가능 (svc-editor.js). 검토 중에만 잠금. 2026-12-11: 인증 후 보기 전용(인증 때 기록) 없앰. 수정 이력·알림은 추후 셀키에서 개발
+  var SE = OP.svcEditor($('#svc'), { email: email, lock: !V() && stage() === 'review' }); showDoc();
   if (location.hash === '#svc') setTimeout(function () { $('#svc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); // 알림·인증 안내 팝업에서 온 경우
 })();
 </script>
