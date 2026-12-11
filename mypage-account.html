@@ -392,7 +392,7 @@
   function syncMkt() { var on = $('#mkt').checked; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.disabled = !on; if (!on) i.checked = false; }); }
   function showMkt() { var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; }); syncMkt();
     var d = $('#mktDate'); d.hidden = !a.mktAt; if (a.mktAt) d.textContent = ymd(a.mktAt) + (a.mkt ? ' 수신 동의' : ' 수신 동의 철회'); } // 마지막 처리 일자 (2026-12-11)
-  showMkt(); if (me.s.role === 'admin') $('#rowMkt').hidden = true; // 컨설턴트(셀키 발급 계정)는 해당 없음
+  showMkt();
   $('#mkt').addEventListener('change', function () { if (this.checked) [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = true; }); syncMkt(); });
   $('#mktCh').addEventListener('change', function () { var u = mktUI(); if (!u.ch.email && !u.ch.sms) { $('#mkt').checked = false; syncMkt(); } }); // 채널을 다 끄면 동의도 해제
   function saveMkt() { // 바뀌었으면 저장하고 안내 문장 반환
