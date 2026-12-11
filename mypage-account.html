@@ -350,8 +350,7 @@
   $('#vEmail').textContent = email;
   function vrole() {
   $('#vRole').innerHTML = OP.my.esc(OP.ROLE_LABEL[me.s.role] || '') +
-    (me.s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' +
-      (OP.partnerVerified() ? '<small>기관 정보 및 사업자등록증 확인이 완료된 분석파트너입니다.</small>' : '')
+    (me.s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' 
       : '');
   }
   vrole();
