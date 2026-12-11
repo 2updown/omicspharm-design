@@ -199,7 +199,7 @@
     var row = function (l, v) { return '<div class="field"><div class="flabel">' + l + '</div><div class="fbody">' + v + '</div></div>'; };
     var kv = function (k, v) { return '<div class="k">' + k + '</div><div>' + v + '</div>'; };
     $('#card').innerHTML =
-      '<div class="mg-head"><a href="mypage-partners.html" aria-label="목록으로"><img src="assets/detail/ic-caret-left.svg" alt=""></a><h3><em>' + esc(o.org) + '</em> 프로젝트 리스트</h3></div>' +
+      '<div class="mg-head"><a href="mypage-partners.html" aria-label="목록으로"><img src="assets/detail/ic-caret-left.svg" alt=""></a><h3><em>' + esc(o.org) + '</em> 정보</h3></div>' +
       '<p class="mg-sub">분석파트너 기본 정보</p>' +
       '<div class="mg-info">' + kv('이메일', esc(o.mail || '-')) + kv('소속', esc(o.org)) + kv('부서', esc(o.dept || '-')) + kv('연락처', esc(OP.manage.tel(o.tel))) + kv('담당업무', esc(o.job || '-')) + kv('국가', esc(o.country || '-')) + '</div>' +
       '<p class="mg-sub mg-subst">파트너 인증<span class="st ' + CLS[o.st] + '">' + LABEL[o.st] + '</span></p>' + // 인증 상태 배지는 파트너 인증 제목 옆 (2026-12-11)
