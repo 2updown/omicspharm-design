@@ -189,12 +189,13 @@
     var review = stage() === 'review'; // 검토 중에만 파일 변경 불가 (재제출 요청·미제출이면 바꿀 수 있음)
     var lock = review;
     $('#docBtn').classList.toggle('off', lock); $('#docBtn').setAttribute('aria-disabled', lock); $('#docFile').disabled = lock;
-    $('#docHelp').textContent = review ? '인증 검토 중에는 파일을 변경할 수 없습니다.' : 'PDF, JPG, PNG 파일을 올려 주세요.';
+    $('#docHelp').textContent = review ? '인증 검토 중에는 파일을 변경할 수 없습니다.' : '첨부 파일은 최대 1개, 30MB까지 등록 가능합니다.';
   }
   showDoc(); drawState();
   $('#docFile').addEventListener('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
     if (!/\.(pdf|jpe?g|png)$/i.test(f.name)) { OP.toast('PDF, JPG, PNG 파일만 올릴 수 있습니다.'); return; }
+    if (f.size > 30 * 1024 * 1024) { OP.toast('30MB 이하 파일만 올릴 수 있습니다.'); return; } // 기술명세서: 사업자등록증 파일 하나 30MB
     bizDoc = f.name; bizFile = f; showDoc(); $('#docNote').hidden = false; err($('#docBtn'), '');
   });
   $('#docDel').addEventListener('click', function () {
