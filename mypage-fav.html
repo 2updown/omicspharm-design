@@ -91,7 +91,7 @@
           (x.open ? '<span class="badge open">모집중</span>' : '<span class="badge closed">모집마감</span>') + '</div>' +
           '<div class="rt">' + (x.priv ? '<img class="lock" src="assets/main/ic-lock-key.svg" alt="비공개" title="비공개 프로젝트">' : '') +
           (x.open ? '<span class="dday">종료 D-' + String(x.days).padStart(2, '0') + '</span>' : '') +
-          '<button type="button" class="heart" data-no="' + esc(P.no(x)) + '" aria-label="관심 프로젝트에서 빼기" title="관심 프로젝트에서 빼기"></button></div></div>' +
+          '</div></div>' + // 카드는 프로젝트 찾기와 같은 공통 카드 (하트 없음, 해제는 프로젝트 상세 하트로) 2026-12-11
         '<h3>' + esc(x.title) + '</h3></div>' +
         '<div class="info"><div class="meta"><span>' + v(esc(x.owner)) + '</span><span><em>샘플</em>' + v(x.samples + '개') + '</span><span><em>희망완료일</em>' + v(x.due) + '</span><span><em>모집기한</em>' + v(x.from + ' ~ ' + x.to) + '</span></div>' +
         '<p class="reg">등록일 ' + x.reg + '</p></div></a>';
@@ -99,17 +99,13 @@
       : '<div class="empty"><b>관심 프로젝트가 없습니다</b><p>프로젝트 상세에서 하트를 누르면 여기에 모아 볼 수 있습니다.</p><a href="projects.html">프로젝트 찾기</a></div>';
   }
   $('#list').addEventListener('click', function (e) {
-    var b = e.target.closest('.heart');
-    if (!b) { // 볼 수 없는 비공개 프로젝트: 목록에는 보이고, 누르면 알림만 (2026-12-10)
+    { // 볼 수 없는 비공개 프로젝트: 목록에는 보이고, 누르면 안내만 (2026-12-10)
       var pv = e.target.closest('[data-priv]'); if (!pv) return;
       e.preventDefault();
       var me = OP.session() || {};
       // 프로젝트 찾기와 같은 동작 (2026-12-11): 미인증 분석파트너 = 인증 안내 팝업, 그 외 = 안내 토스트
       if (me.role === 'partner') OP.verifyGate(); else OP.toast('비공개 프로젝트는 인증된 분석파트너만 볼 수 있습니다.');
-      return;
     }
-    e.preventDefault(); // 카드 링크로 이동하지 않게
-    OP.favToggle(b.dataset.no); render(); OP.toast('관심 프로젝트에서 뺐습니다.');
   });
   render();
 })();
