@@ -27,12 +27,12 @@
   .prow2 .t { flex:1; min-width:0; font-size:16px; font-weight:600; line-height:22px; }
   .prow2 .t small { display:block; margin-top:2px; font-size:13px; font-weight:400; line-height:18px; color:var(--gray-500); }
   .prow2 .m { flex:none; width:120px; font-size:13px; color:var(--gray-500); text-align:right; }
-  /* 인증 상태 = DS badge_basic (docs/status-badges.md): 검토 중 tertiary blue / 재제출 요청 tertiary red / 인증 완료 fill teal / 미제출·대기 tertiary gray */
+  /* 인증 상태 = DS badge_basic (2026-12-11): 검토 필요 tertiary orange(컨설턴트가 처리할 일) / 재제출 요청 tertiary gray / 인증 완료 tertiary blue / 미제출 outline gray */
   .st { flex:none; white-space:nowrap; display:inline-flex; align-items:center; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:500; line-height:18px; letter-spacing:-.12px; }
-  .st.review { color:#0065f4; background:#d7ebff; }
-  .st.ask { color:#f00011; background:#ffe1e1; }
-  .st.ok { color:#fff; background:#009788; }
-  .st.wait { color:#525252; background:#f5f5f5; }
+  .st.review { color:#fd4900; background:#ffecd2; }
+  .st.ask { color:#525252; background:#f5f5f5; }
+  .st.ok { color:#0065f4; background:#d7ebff; }
+  .st.wait { color:#525252; background:#fff; box-shadow:inset 0 0 0 1px #d4d4d4; }
   .empty2 { padding:48px 16px; text-align:center; font-size:14px; color:var(--gray-500); }
   /* 상세 */
   .dhead { display:flex; align-items:center; gap:8px; }
@@ -102,7 +102,7 @@
   var T0 = new Date(2026, 9, 8).getTime();
 
   // 상태: none(미제출) · review(검토 중) · ask(재제출 요청) · ok(인증 완료)
-  var LABEL = { none: '미제출', review: '검토 중', ask: '재제출 요청', ok: '인증 완료' };
+  var LABEL = { none: '미제출', review: '검토 필요', ask: '재제출 요청', ok: '인증 완료' }; // 컨설턴트 화면: 검토 중 → 검토 필요 (2026-12-11)
   // 인증 검토용 분석 서비스 세부 내용 (2026-12-10). 검토 중·재제출: 지금 등록된 정보 / 인증 완료: 인증 때 기록(svcOk)
   var SPEC = window.OP_SVC_SPEC || {}, VMAP = { execution_status: 'st', days_min: 'from', days_max: 'to' };
   var sval = function (s, id) { return VMAP[id] ? s[VMAP[id]] : (s.f || {})[id]; };
@@ -158,7 +158,7 @@
   // ── 목록 ──
   function drawList() {
     var L = list(), cur = qs.get('st') || 'all';
-    var TABS = [['all', '전체', null], ['review', '인증 검토', ['review']], ['ask', '재제출 요청', ['ask']], ['ok', '인증 완료', ['ok']], ['etc', '미제출', ['none']]];
+    var TABS = [['all', '전체', null], ['review', '검토 필요', ['review']], ['ask', '재제출 요청', ['ask']], ['ok', '인증 완료', ['ok']], ['etc', '미제출', ['none']]];
     $('#card').innerHTML = '<div class="card-head"><h3>분석파트너 관리</h3></div><div class="mg-tabw"><div class="mg-tabs" id="chips" role="tablist"></div></div>' +
       '<div class="mg-filter"><select class="mg-sel" id="fSvc"><option value="">분석 서비스</option>' + OP.manage.SVCS.map(function (v) { return '<option>' + v + '</option>'; }).join('') + '</select>' +
         '<select class="mg-sel" id="fOrg"><option value="">소속</option>' + L.map(function (o) { return '<option>' + esc(o.org) + '</option>'; }).join('') + '</select>' +
@@ -207,7 +207,7 @@
           ? '<div class="doc2"><span class="fname"><img src="assets/auth/ic-paperclip.svg" alt="">' + esc(o.doc) + '</span><button type="button" class="btn" id="view">보기</button>' +
             (act ? '<button type="button" class="btn primary" id="okBtn">인증 완료</button><button type="button" class="btn" id="askBtn">재제출 요청</button>' : '') + '</div>' +
             (note ? '<p class="note2">' + esc(note) + '</p>' : '') +
-            (o.st !== 'review' ? '<p><button type="button" class="demo-reset" id="reset">데모: 인증 검토 중으로 되돌리기</button></p>' : '')
+            (o.st !== 'review' ? '<p><button type="button" class="demo-reset" id="reset">데모: 검토 필요로 되돌리기</button></p>' : '')
           : '<p class="note2">' + esc(note) + '</p>') +
       '</div>' +
       '<p class="mg-sub">프로젝트</p><div id="pt"></div>';
@@ -219,7 +219,7 @@
     if ($('#reset')) $('#reset').addEventListener('click', function () {
       if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: null, bizSub: Date.now(), bizDoc: o.doc || '사업자등록증_' + o.org + '.pdf' });
       else setRv(o.key, { st: 'review' });
-      OP.toast('인증 검토 중으로 되돌렸습니다.'); detail(o.key);
+      OP.toast('검토 필요로 되돌렸습니다.'); detail(o.key);
     });
   }
   function okDo(o) {
