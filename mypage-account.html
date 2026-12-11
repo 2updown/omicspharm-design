@@ -51,8 +51,8 @@
   .pass-box .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   /* 수신 동의 설정 (2026-12-09) */
   .mkrow { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
-  .mkt-date { margin-top:8px; }
-  .mkrow.sub { margin-top:8px; gap:8px 16px; } /* 채널: 마케팅 정보 수신 동의를 체크해야 고를 수 있음. 동의와 왼쪽 맞춤 (2026-12-11) */
+  .mkt-date { margin-top:2px; } /* fbody 간격 6 + 2 = 8 (피그마와 같음) */
+  .mkrow.sub { margin-top:2px; gap:8px 16px; } /* 채널: 마케팅 정보 수신 동의를 체크해야 고를 수 있음. 동의와 왼쪽 맞춤 (2026-12-11) */
   .mkrow input:disabled { opacity:.4; cursor:default; } .mkrow input:disabled + * , .mkrow label:has(input:disabled) { color:var(--gray-400); cursor:default; }
   .mkrow label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
   .mkrow input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/contain no-repeat; }
