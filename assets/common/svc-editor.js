@@ -137,7 +137,7 @@
       if (t.dataset.all) { [].forEach.call(t.closest('.opts').querySelectorAll('input[data-f]:not([value="기타"])'), function (i) { i.checked = t.checked; }); } // '전체' = 기타 뺀 모든 항목
       else if (t.dataset.f && t.type === 'checkbox') { var ab = t.closest('.opts').querySelector('[data-all]'); if (ab) ab.checked = ![].some.call(t.closest('.opts').querySelectorAll('input[data-f]:not([value="기타"])'), function (i) { return !i.checked; }); }
       if (t.dataset.f && t.value === '기타') { var x = t.closest('.fbody').querySelector('[data-x]'); if (x) { x.hidden = !t.checked; if (t.checked) x.focus(); } }
-      var f = t.closest('.field'); if (f) f.classList.remove('err');
+      var f = t.closest('.field'); if (f && f.classList.contains('err')) { f.classList.remove('err'); var em = f.querySelector('.se-emsg'); if (em) em.remove(); }
       syncSave(true);
     });
     IT.addEventListener('input', function (e) { if (e.target.classList.contains('day')) { var v = e.target.value.replace(/\D/g, '').slice(0, 3); e.target.value = v && +v > 365 ? '365' : v; } if (/^(text|search|)$/.test(e.target.type || '') || e.target.tagName === 'TEXTAREA') syncSave(true); }); // 1~365 (회원가입과 같음). 글자 입력 칸만 여기서 저장 버튼 갱신 (라디오·체크박스는 change에서. input에서 pull하면 서비스 변경 모달이 안 뜸)
@@ -164,7 +164,7 @@
       // 서비스마다 저장: 이 카드만 확인하고 저장. 다른 카드에서 고치던 내용은 그대로 (저장 안 됨)
       if (e.target.closest('[data-save]')) {
         pull(); var c = L[i], bad = check(c);
-        if (bad) { if (bad.el.classList.contains('field')) bad.el.classList.add('err'); bad.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); OP.toast(bad.msg); return; }
+        if (bad) { showErr(bad); return; } // 토스트 없이 칸 아래 빨간 오류 문구
         var sp = SPEC[c.svc]; if (!sp) { c.f = {}; c.x = {}; } else sp.fields.forEach(function (fd) { if (!shown(c, fd)) { delete c.f[fd.id]; delete c.x[fd.id]; } }); // 숨겨진 조건부 항목 값은 저장하지 않음
         c._snap = clone(c); persist(); OPEN.delete(c); draw();
         OP.toast("'" + name() + "' 정보가 저장되었습니다.");
@@ -174,30 +174,33 @@
     ADD.addEventListener('click', function () { pull(); var nw = { svc: '', st: '', from: '', to: '', f: {}, x: {} }; L.push(nw); OPEN.add(nw); draw(); var all = IT.querySelectorAll('.item'); all[all.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 
     // 저장: 보이는 필수 항목 · 기타 상세 · 소요일 확인. 체크하지 않은 값은 '미지원'으로 저장된 것으로 봄 (v5 기준)
+    // 저장 확인 (2026-12-11): 빠진 항목마다 아래에 빨간 오류 문구(공통 '필수 입력 항목입니다.'), 화면 위쪽 첫 오류로 이동. 필수(*) 항목은 늘 확인
+    function clearErr(scope) { (scope || IT).querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); var m = f.querySelector('.se-emsg'); if (m) m.remove(); }); }
     function check(only) {
-      var bad = null;
-      IT.querySelectorAll('.field.err').forEach(function (f) { f.classList.remove('err'); });
+      clearErr();
+      var all = [];
       L.forEach(function (o, i) {
-        if (bad || (only && o !== only)) return;
-        // 오류는 모두 모은 뒤 화면 위쪽(입력 순서)에 있는 것부터 알려 줌 (2026-12-11: 수행 상태가 먼저 뜨던 것 수정)
-        var el = IT.querySelector('.item[data-i="' + i + '"]'), errs = [], mark = function (id, msg) { errs.push({ o: o, msg: '서비스 ' + (i + 1) + ' · ' + msg, el: el.querySelector('[data-fd="' + id + '"]') || el }); };
-        var pick = function () { if (!errs.length) return; errs.sort(function (p, q) { return p.el === q.el ? 0 : (p.el.compareDocumentPosition(q.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1); }); bad = errs[0]; };
-        if (!o.svc) { mark('', '서비스를 선택해주세요.'); return pick(); }
-        if (!o.st) mark('execution_status', '수행 상태를 선택해주세요.');
-        if ([o.from, o.to].some(function (v) { return v && (+v < 1 || +v > 365); })) mark('days_min', '표준 소요 기간은 1~365 영업일로 적어주세요.');
+        if (only && o !== only) return;
+        var el = IT.querySelector('.item[data-i="' + i + '"]'), REQ = '필수 입력 항목입니다.', ETC = '기타 내용을 입력해 주세요.';
+        var mark = function (id, msg) { all.push({ o: o, msg: msg, el: (id ? el.querySelector('[data-fd="' + id + '"]') : el.querySelector('.field')) || el }); };
+        if (!o.svc) return mark('', REQ);
+        if (!o.st) mark('execution_status', REQ);
+        if ([o.from, o.to].some(function (v) { return v && (+v < 1 || +v > 365); })) mark('days_min', '1~365 영업일로 입력해 주세요.');
         else if (o.from && o.to && +o.from > +o.to) mark('days_min', '최소 소요 일수가 최대보다 깁니다.');
-        var sp = SPEC[o.svc]; if (!sp) return pick();
-        // 세부 항목을 하나라도 입력한 카드는 필수(*) 항목을 모두 채워야 저장. 손대지 않은 카드는 서비스·수행 상태만으로 저장 ('세부 항목 미입력' 표시)
-        var touched = hasDetail(o);
+        var sp = SPEC[o.svc]; if (!sp) return;
         sp.fields.forEach(function (fd) {
           if (MAP[fd.id] || fd.type === 'text' || fd.type === 'number' || !shown(o, fd)) return;
           var v = [].concat(o.f[fd.id] || []).filter(Boolean);
-          if (touched && fd.required && !v.length) return mark(fd.id, fd.label + '을(를) 선택해주세요.');
-          if (v.indexOf('기타') > -1 && !(o.x[fd.id] || '')) return mark(fd.id, fd.label + '의 기타 내용을 적어주세요.');
+          if (fd.required && !v.length) return mark(fd.id, REQ);
+          if (v.indexOf('기타') > -1 && !(o.x[fd.id] || '')) return mark(fd.id, ETC);
         });
-        pick();
       });
-      return bad;
+      all.sort(function (p, q) { return p.el === q.el ? 0 : (p.el.compareDocumentPosition(q.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1); });
+      return all.length ? all : null;
+    }
+    function showErr(list) {
+      list.forEach(function (b) { if (!b.el.classList.contains('field')) return; b.el.classList.add('err'); var body = b.el.querySelector('.fbody') || b.el; var m = document.createElement('p'); m.className = 'se-emsg'; m.textContent = b.msg; body.appendChild(m); });
+      list[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
       // 저장하지 않은 입력이 있는 채로 다른 페이지로 가면 확인 모달 (프로젝트 의뢰 작성과 같은 문구). 새로고침·창 닫기는 브라우저 기본 경고
     var leaving = false, anyDirty = function () { pull(); return L.some(dirty); };

@@ -707,3 +707,7 @@ span.tbtn { cursor:default; }
 
 /* 데모용 버튼(예시 데이터 초기화, 데모: ...)은 주소에 ?demo=1 이 있을 때만 (2026-10-30) */
 html:not(.op-demo) .demo-row, html:not(.op-demo) .demo-reset, html:not(.op-demo) a.demo, html:not(.op-demo) [data-rp="demo"], html:not(.op-demo) .rp-demo { display:none !important; }
+
+/* 분석 서비스 편집기 저장 오류 (2026-12-11): 칸 아래 빨간 문구, 프로젝트 의뢰 오류와 같은 모양 */
+.se-emsg { margin:8px 0 0; font-size:12px; line-height:18px; color:var(--red-600, #f00011); }
+.field.err .inp { border-color:var(--red-600, #f00011); }
