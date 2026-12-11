@@ -173,14 +173,14 @@
                 <ul class="rule" id="pRule"><li data-r="type">jpeg, jpg, png 파일</li><li data-r="size">10MB 이하 이미지</li></ul></div>
               <input type="file" id="pFile" accept=".jpg,.jpeg,.png"></div>
           </div></div>
-          <div class="field" id="rowMail"><div class="flabel">이메일(아이디)</div><div class="fbody"><p class="val" id="vEmail"></p><p class="help">이메일(아이디) 변경이 필요하면 <a href="contact.html?type=service">문의하기</a>로 요청해 주세요.</p></div></div><!-- 2026-12-10: 이메일 인증 없음, 잘못 입력한 경우 관리자가 변경 -->
+          <div class="field" id="rowMail"><div class="flabel">이메일(아이디)</div><div class="fbody"><p class="val" id="vEmail"></p></div></div><!-- 2026-12-10: 이메일 인증 없음, 잘못 입력한 경우 관리자가 변경 -->
           <div class="field"><div class="flabel">회원 유형</div><div class="fbody"><p class="val" id="vRole"></p></div></div>
           <!-- 회원가입 '기본정보 입력'과 같은 항목·순서·이름 (가입 필수 = 여기서도 필수) -->
           <div class="field"><label class="flabel" for="name">이름<span class="req">*</span></label><div class="fbody"><input class="inp" id="name" placeholder="이름" autocomplete="name"></div></div>
           <div class="field"><label class="flabel" for="nick">닉네임<span class="req">*</span></label><div class="fbody"><input class="inp" id="nick" placeholder="닉네임"></div></div>
           <!-- 휴대폰 번호: 바꿀 때 문자 인증번호 확인 (2026-12-10). 이름은 직접 수정 -->
           <div class="field"><div class="flabel">휴대폰 번호<span class="req">*</span></div><div class="fbody"><div class="phrow"><input class="inp" id="vPhone" aria-label="휴대폰 번호" disabled><button type="button" class="btn line" id="phBtn">번호 변경</button></div></div></div>
-          <div class="field"><label class="flabel" for="org">소속(기관·회사)<span class="req">*</span></label><div class="fbody"><input class="inp" id="org" placeholder="소속 검색 또는 입력"><p class="help" id="orgHelp" hidden>인증된 소속은 직접 수정할 수 없습니다. 변경이 필요하면 문의하기로 알려 주세요.</p></div></div>
+          <div class="field"><label class="flabel" for="org">소속(기관·회사)<span class="req">*</span></label><div class="fbody"><input class="inp" id="org" placeholder="소속 검색 또는 입력"></div></div>
           <div class="field"><label class="flabel" for="dept">부서<span class="req">*</span></label><div class="fbody"><input class="inp" id="dept" placeholder="부서 검색 또는 입력"></div></div>
           <!-- 국가: 회원가입과 같은 선택지 (기존 사이트도 가입 후 변경 가능) -->
           <div class="field"><label class="flabel" for="country">국가<span class="req">*</span></label><div class="fbody"><select class="inp" id="country"><option>South Korea</option><option>United States</option><option>Japan</option><option>China</option><option>Other</option></select></div></div>
@@ -355,7 +355,7 @@
   vrole();
   OP.orgCombo($('#org'), $('#dept')); // 소속·부서: DB 자동완성 + 직접 입력
   // 소속 잠금 (2026-10-30): 클라이언트 = 사업자등록증 확인 완료 뒤, 분석파트너 = 파트너 인증 완료 뒤, 컨설턴트 = 항상 (셀키 발급 계정)
-  var lockOrg = function (on) { $('#org').disabled = !!on; $('#orgHelp').hidden = !on || me.s.role === 'admin'; };
+  var lockOrg = function (on) { $('#org').disabled = !!on; }; /* 소속 안내 문구 삭제 (2026-12-11) */
   $('#name').value = acc.name || ''; $('#nick').value = acc.nick || ''; $('#country').value = acc.country || 'South Korea'; $('#org').value = acc.org || me.org || ''; $('#dept').value = acc.dept || '';
   // 휴대폰 번호 변경 = 문자 인증번호 (OP.sms 공통). 인증한 뒤 [변경]
   var tel = function () { return (OP.account(email) || {}).phone || ''; };
