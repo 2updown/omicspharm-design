@@ -23,6 +23,7 @@
   .flabel .req { color:var(--red-600); margin-left:2px; }
   .fbody { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:8px 12px; min-width:0; }
   .fbody .val { font-size:14px; line-height:20px; padding:0 4px; }
+  #vRole { display:flex; align-items:center; } #vRole .op-vchip { margin-left:8px; } /* 회원 유형 + 인증 배지 간격 */
   .fbody .val small { margin-left:8px; font-size:12px; color:var(--gray-500); }
   .inp { width:100%; max-width:420px; height:40px; padding:0 12px; border:1px solid var(--gray-300); border-radius:8px; background:#fff; font-size:14px; line-height:20px; }
   .inp:focus { outline:0; border-color:var(--teal-700); box-shadow:0 0 0 3px #00786e33; }
@@ -348,9 +349,10 @@
   }
 
   $('#vEmail').textContent = email;
+  // 회원 유형 인증 배지: 사업자등록증 '인증완료'와 같은 크기 (op-vchip lg, 2026-12-11)
   function vrole() {
   $('#vRole').innerHTML = OP.my.esc(OP.ROLE_LABEL[me.s.role] || '') +
-    (me.s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' 
+    (me.s.role === 'partner' ? '<span class="op-vchip lg' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' 
       : '');
   }
   vrole();
