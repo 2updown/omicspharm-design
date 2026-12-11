@@ -32,7 +32,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
     ['alarm', '알림', 'mypage-alarm.html'], // 알림은 묶지 않고 최상위에 (안 읽은 수가 항상 보이게)
     ['account', '내 정보 관리', 'mypage-account.html', null, 'me'],
     ['verify', '파트너 인증', 'mypage-verify.html', ['partner'], 'me'],
-    ['service', '분석 서비스 정보', 'mypage-service.html', ['partner'], 'me', function () { return OP.partnerVerified(); }], // 2026-12-09: 인증 후에만 보임 (인증 전에는 파트너 인증 화면에서 입력)
+    // 'service' 분석 서비스 정보 메뉴 삭제 (2026-12-11): 분석 서비스는 파트너 인증 화면에서만 관리
     ['clients', '클라이언트 관리', 'mypage-clients.html', ['admin'], 'mgmt'],
     ['partners', '분석파트너 관리', 'mypage-partners.html', ['admin'], 'mgmt'], // 파트너 인증 검토 (인증 완료 / 재제출 요청)
     ['admin', '관리자 페이지', '#', ['admin']], // 백오피스 연결은 나중에 (누르면 '준비 중' 안내만). 화면 예시는 admin.html에 따로 있음
