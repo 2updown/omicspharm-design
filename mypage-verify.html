@@ -189,7 +189,7 @@
     var review = stage() === 'review'; // 검토 중에만 파일 변경 불가 (재제출 요청·미제출이면 바꿀 수 있음)
     var lock = review;
     $('#docBtn').classList.toggle('off', lock); $('#docBtn').setAttribute('aria-disabled', lock); $('#docFile').disabled = lock;
-    $('#docHelp').textContent = review ? '인증 검토 중에는 파일을 변경할 수 없습니다.' : bizDoc ? '제출하면 인증 검토가 시작됩니다.' : 'PDF, JPG, PNG 파일을 올려 주세요.';
+    $('#docHelp').textContent = review ? '인증 검토 중에는 파일을 변경할 수 없습니다.' : 'PDF, JPG, PNG 파일을 올려 주세요.';
   }
   showDoc(); drawState();
   $('#docFile').addEventListener('change', function () {
