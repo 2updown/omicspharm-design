@@ -95,7 +95,7 @@
     var summary = OP.svcSummary;
     function draw() {
       var fa = FA; fa.hidden = L.length < 2; fa.textContent = L.some(function (o) { return !OPEN.has(o); }) ? '모두 펼치기' : '모두 접기';
-      ASK.hidden = !(OP.flow && OP.flow.svcAsked(email)) || saved; // 컨설턴트 요청을 받았고 아직 세부 항목을 채우지 않은 서비스가 있을 때
+      ASK.hidden = true; // 입력 요청 기능 없앰 (2026-12-11) // 컨설턴트 요청을 받았고 아직 세부 항목을 채우지 않은 서비스가 있을 때
       CNT.textContent = L.length ? L.length : '';
       IT.innerHTML = L.map(itemHTML).join('');
       syncSave(); applyLock();
