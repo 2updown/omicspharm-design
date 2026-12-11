@@ -29,6 +29,7 @@
   .prow2 .m { flex:none; width:120px; font-size:13px; color:var(--gray-500); text-align:right; }
   /* 인증 상태 = DS badge_basic (2026-12-11): 검토 필요 tertiary orange(컨설턴트가 처리할 일) / 재제출 요청 tertiary gray / 인증 완료 tertiary blue / 미제출 outline gray */
   .st { flex:none; white-space:nowrap; display:inline-flex; align-items:center; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:500; line-height:18px; letter-spacing:-.12px; }
+  .mg-subst { display:flex; align-items:center; gap:8px; }
   .v-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
   .v-acts .btn { height:40px; padding:0 16px; }
   .st.review { color:#fd4900; background:#ffecd2; }
@@ -198,10 +199,10 @@
     var row = function (l, v) { return '<div class="field"><div class="flabel">' + l + '</div><div class="fbody">' + v + '</div></div>'; };
     var kv = function (k, v) { return '<div class="k">' + k + '</div><div>' + v + '</div>'; };
     $('#card').innerHTML =
-      '<div class="mg-head"><a href="mypage-partners.html" aria-label="목록으로"><img src="assets/detail/ic-caret-left.svg" alt=""></a><h3><em>' + esc(o.org) + '</em> 프로젝트 리스트</h3><span class="st ' + CLS[o.st] + '">' + LABEL[o.st] + '</span></div>' +
+      '<div class="mg-head"><a href="mypage-partners.html" aria-label="목록으로"><img src="assets/detail/ic-caret-left.svg" alt=""></a><h3><em>' + esc(o.org) + '</em> 프로젝트 리스트</h3></div>' +
       '<p class="mg-sub">분석파트너 기본 정보</p>' +
       '<div class="mg-info">' + kv('이메일', esc(o.mail || '-')) + kv('소속', esc(o.org)) + kv('부서', esc(o.dept || '-')) + kv('연락처', esc(OP.manage.tel(o.tel))) + kv('담당업무', esc(o.job || '-')) + kv('국가', esc(o.country || '-')) + '</div>' +
-      '<p class="mg-sub">파트너 인증</p>' +
+      '<p class="mg-sub mg-subst">파트너 인증<span class="st ' + CLS[o.st] + '">' + LABEL[o.st] + '</span></p>' + // 인증 상태 배지는 파트너 인증 제목 옆 (2026-12-11)
       '<div class="tbl">' +
         row('대표자명', esc(o.ceo || '-')) + row('사업자등록번호', esc(o.bizno || '-')) + row('주소', esc(o.addr || '-')) +
         row('분석 서비스', svcHTML(o)) +
