@@ -50,6 +50,8 @@
   .pass-box .msg { font-size:12px; line-height:18px; color:var(--red-600); }
   /* 수신 동의 설정 (2026-12-09) */
   .mkrow { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
+  .mkrow.sub { margin-top:12px; padding-left:28px; } /* 채널: 마케팅 정보 수신 동의를 체크해야 고를 수 있음 */
+  .mkrow input:disabled { opacity:.4; cursor:default; } .mkrow input:disabled + * , .mkrow label:has(input:disabled) { color:var(--gray-400); cursor:default; }
   .mkrow label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
   .mkrow input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/contain no-repeat; }
   .mkrow input:checked { background-image:url(assets/auth/checkbox-on.svg); }
@@ -210,7 +212,8 @@
       <div class="card-head"><h3>수신 동의 설정</h3></div>
       <div class="tbl">
         <div class="field"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
-          <div class="mkrow" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label><label><input type="checkbox" data-ch="kakao">카카오톡</label></div></div></div>
+          <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
+          <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label><label><input type="checkbox" data-ch="kakao">카카오톡</label></div></div></div>
       </div>
     </section>
 
@@ -385,15 +388,25 @@
 
   // 수신 동의 설정: 바꾸면 바로 저장, 처리 일자 안내 (동의·철회 모두)
   var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
-  var CH = { email: '이메일', sms: '문자', kakao: '카카오톡' };
-  var chOf = function () { var a = OP.account(email) || {}; return a.mktCh || { email: !!a.mkt, sms: !!a.mkt, kakao: !!a.mkt }; }; // 가입 때 동의 = 세 채널 모두
-  function showMkt() { var c = chOf(); [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; }); }
+  // 수신 동의 (2026-12-11): [마케팅 정보 수신 동의]를 체크해야 채널(이메일·문자·카카오톡)을 고를 수 있음. 동의하면 세 채널 모두 체크로 시작, 채널을 다 끄면 동의도 해제
+  var CH = { email: '이메일', sms: '문자', kakao: '카카오톡' }, NONE = { email: false, sms: false, kakao: false }, ALL = { email: true, sms: true, kakao: true };
+  var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
+  function showMkt() {
+    var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt;
+    [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.checked = !!c[i.dataset.ch]; i.disabled = !a.mkt; });
+  }
   showMkt();
+  $('#mkt').addEventListener('change', function () {
+    var on = this.checked, at = Date.now();
+    OP.saveAccount(email, { mkt: on, mktCh: on ? ALL : NONE, mktAt: at }); showMkt();
+    OP.toast(ymd(at) + (on ? ' 마케팅 정보 수신에 동의했습니다.' : ' 마케팅 정보 수신 동의를 철회했습니다.')); // 처리 결과 알림 (정보통신망법)
+  });
   $('#mktCh').addEventListener('change', function (e) {
     var i = e.target.closest('input[data-ch]'); if (!i) return;
-    var c = chOf(), at = Date.now(); c[i.dataset.ch] = i.checked;
-    OP.saveAccount(email, { mktCh: c, mkt: c.email || c.sms || c.kakao, mktAt: at });
-    OP.toast(ymd(at) + ' ' + CH[i.dataset.ch] + (i.checked ? ' 수신에 동의했습니다.' : ' 수신 동의를 철회했습니다.')); // 처리 결과 알림 (정보통신망법)
+    var c = Object.assign({}, chOf()), at = Date.now(); c[i.dataset.ch] = i.checked;
+    var any = c.email || c.sms || c.kakao;
+    OP.saveAccount(email, { mktCh: any ? c : NONE, mkt: any, mktAt: at }); showMkt();
+    OP.toast(ymd(at) + ' ' + (any ? CH[i.dataset.ch] + (i.checked ? ' 수신에 동의했습니다.' : ' 수신 동의를 철회했습니다.') : '마케팅 정보 수신 동의를 철회했습니다.'));
   });
 
   // 사업자등록증 (클라이언트, 프로젝트 등록·계약에 사용)
