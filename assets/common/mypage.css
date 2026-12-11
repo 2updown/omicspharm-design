@@ -340,8 +340,8 @@ span.tbtn { cursor:default; }
 .mg-tbl .c { text-align:center; }
 .mg-tbl td.t { font-weight:500; color:#000; }
 .mg-tbl td.mail { word-break:break-all; }
-.mg-view { display:inline-flex; align-items:center; height:32px; padding:0 12px; border:1px solid var(--gray-300); border-radius:8px; background:#fff; color:var(--gray-700); font-size:13px; font-weight:500; white-space:nowrap; } /* 테두리 버튼 (2026-10-29) */
-.mg-view:hover { background:var(--gray-50); }
+.mg-view { display:inline-flex; align-items:center; height:32px; padding:0 10px; border:1px solid var(--gray-300); border-radius:8px; background:#fff; color:var(--gray-500); font-size:14px; line-height:20px; font-weight:500; white-space:nowrap; } /* 테두리 버튼 (2026-10-29) */
+.mg-view:hover { background:var(--gray-50); color:var(--gray-600); } /* DS button_outline tertiary XS(32): 14px #737373, hover #fafafa·#525252 (2026-12-11) */
 .mg-empty { padding:40px 8px !important; text-align:center; color:var(--gray-500); }
 .mg-head { display:flex; align-items:center; gap:8px; }
 .mg-head a { display:grid; place-items:center; width:28px; height:28px; }
