@@ -213,7 +213,7 @@
       <div class="tbl">
         <div class="field"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
           <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
-          <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label><label><input type="checkbox" data-ch="kakao">카카오톡</label></div></div></div>
+          <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div></div></div>
       </div>
     </section>
 
@@ -388,8 +388,8 @@
 
   // 수신 동의 설정: 바꾸면 바로 저장, 처리 일자 안내 (동의·철회 모두)
   var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
-  // 수신 동의 (2026-12-11): [마케팅 정보 수신 동의]를 체크해야 채널(이메일·문자·카카오톡)을 고를 수 있음. 동의하면 세 채널 모두 체크로 시작, 채널을 다 끄면 동의도 해제
-  var CH = { email: '이메일', sms: '문자', kakao: '카카오톡' }, NONE = { email: false, sms: false, kakao: false }, ALL = { email: true, sms: true, kakao: true };
+  // 수신 동의 (2026-12-11): [마케팅 정보 수신 동의]를 체크해야 채널(이메일·문자)을 고를 수 있음. 동의하면 두 채널 모두 체크로 시작, 채널을 다 끄면 동의도 해제
+  var CH = { email: '이메일', sms: '문자' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // 카카오톡은 동의서에만 (수신 설정에는 이메일·문자, 2026-12-11)
   var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
   function showMkt() {
     var a = OP.account(email) || {}, c = chOf(); $('#mkt').checked = !!a.mkt;
@@ -404,7 +404,7 @@
   $('#mktCh').addEventListener('change', function (e) {
     var i = e.target.closest('input[data-ch]'); if (!i) return;
     var c = Object.assign({}, chOf()), at = Date.now(); c[i.dataset.ch] = i.checked;
-    var any = c.email || c.sms || c.kakao;
+    var any = c.email || c.sms;
     OP.saveAccount(email, { mktCh: any ? c : NONE, mkt: any, mktAt: at }); showMkt();
     OP.toast(ymd(at) + ' ' + (any ? CH[i.dataset.ch] + (i.checked ? ' 수신에 동의했습니다.' : ' 수신 동의를 철회했습니다.') : '마케팅 정보 수신 동의를 철회했습니다.'));
   });
