@@ -90,7 +90,7 @@
     canQuote: function () { return OP.partnerVerified(); },
     isPartner: function () { var s = OP.session(); return !!s && s.role === 'partner'; },
     // 미인증 분석파트너 안내: 사업자등록증을 아직 안 올렸으면 업로드 안내, 올렸으면 확인 중 안내
-    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizAsk ? '요청 사유를 확인하고 파트너 인증 정보를 다시 제출해 주세요.' : a.bizDoc ? '제출하신 정보를 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.' : '파트너 인증에서 기관 정보와 분석 서비스 정보를 제출하면 OmicsPharm이 확인한 뒤 인증해 드립니다.'; }, // 2026-12-10 인증 기준 = 사업자등록증 + 분석 서비스
+    verifyHint: function () { var s = OP.session(), a = (s && OP.account(s.email)) || {}; return a.bizAsk ? '요청 사유를 확인하고 파트너 인증 정보를 다시 제출해 주세요.' : a.bizSub ? '제출하신 정보를 확인하고 있습니다. 확인이 끝나면 인증해 드립니다.' : '파트너 인증에서 기관 정보와 분석 서비스 정보를 제출하면 OmicsPharm이 확인한 뒤 인증해 드립니다.'; }, // 2026-12-10 인증 기준 = 사업자등록증 + 분석 서비스
     // 미인증 분석파트너가 견적서 작성을 누르면 띄우는 인증 안내 팝업 (위시켓 '프로젝트 지원이 처음이신가요?' 참고)
     // 필수 2개 (2026-12-10): 파트너 정보(가입 기본정보) + 파트너 인증 정보 제출(기관 정보·사업자등록증, 분석 서비스). 파트너 정보는 가입 때 채워져 보통 완료 → 막대 50%부터
     verifyGate: function () {
@@ -110,7 +110,7 @@
         '<p>인증이 완료되면 견적서 작성·제출, 비공개 프로젝트 열람,<br>프로젝트 매칭·계약을 이용할 수 있습니다.</p>' +
         '<div class="bar"><span class="gtip">인증 필수 정보 <b>' + pct + '%</b> 완료</span><span class="fill" style="width:' + pct + '%"></span></div>' +
         '<div class="list">' + item(prof, '파트너 정보 등록', 'mypage-account.html') +
-          '<a class="gi' + (a.bizAsk ? ' ask' : a.bizDoc ? ' wait' : '') + '" href="mypage-verify.html"><i class="pl"></i>파트너 인증 정보 제출' + (a.bizAsk ? '<em>다시 제출 필요</em>' : a.bizDoc ? '<em>검토 중</em>' : '') + '<i class="go"></i></a></div></div>'; // 기관 정보·사업자등록증 + 분석 서비스 (한 화면에서 제출)
+          '<a class="gi' + (a.bizAsk ? ' ask' : a.bizSub ? ' wait' : '') + '" href="mypage-verify.html"><i class="pl"></i>파트너 인증 정보 제출' + (a.bizAsk ? '<em>다시 제출 필요</em>' : a.bizSub ? '<em>검토 중</em>' : '') + '<i class="go"></i></a></div></div>'; // 기관 정보·사업자등록증 + 분석 서비스 (한 화면에서 제출)
       var close = function () { m.remove(); document.removeEventListener('keydown', key); };
       var key = function (e) { if (e.key === 'Escape') close(); };
       m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.x')) close(); });

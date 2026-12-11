@@ -9,9 +9,9 @@
      인증 상태 안내 / 인증 절차 / 기관 정보 + 사업자등록증 / 분석 서비스 정보(2026-12-09 추가: 인증 전에는 여기서 입력, 인증 후에는 인증 때 기록을 보기 전용으로 두고 수정은 [분석 서비스 정보]에서). 데모: 저장은 이 브라우저 localStorage(op.accounts)와 IndexedDB(op-files)에만 된다 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261211a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210o">
-<script src="assets/common/site.js?v=20261210e"></script>
+<script src="assets/common/site.js?v=20261211a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261210d"></script>
+<script src="assets/common/mypage.js?v=20261211a"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/svc-spec.js?v=20261030a"></script>
 <script src="assets/common/svc-editor.js?v=20261210b"></script>
@@ -143,7 +143,8 @@
   var email = me.s.email, acc = me.acc, esc = OP.my.esc;
 
   // 인증 상태: none(서류 없음) → review(검토 중) → ok(인증 완료). ask = 재제출 요청
-  function stage() { var a = OP.account(email) || {}; return OP.partnerVerified() ? 'ok' : a.bizAsk ? 'ask' : a.bizDoc ? 'review' : 'none'; }
+  // bizSub = [제출하기]를 누른 시각 (2026-12-11). 사업자등록증만 있으면(가입 때 올린 경우 등) 아직 미제출
+  function stage() { var a = OP.account(email) || {}; return OP.partnerVerified() ? 'ok' : a.bizAsk ? 'ask' : a.bizSub ? 'review' : 'none'; }
   // 재제출 요청 (2026-12-10): 항목 구분 없이 사유만. 무엇을 고칠지는 사유에 적혀 있음
   function askTitle() { return '요청 사유를 확인하고 다시 제출해주세요.'; }
   function drawState() {
@@ -185,7 +186,7 @@
     if (v) { $('#docBtn').hidden = true; $('#docDel').hidden = true; $('#docHelp').textContent = ''; $('#docHelp').hidden = true; return; }
     $('#docBtn').hidden = false; $('#docHelp').hidden = false;
     $('#docBtn').textContent = bizDoc ? '파일 변경' : '파일 선택'; $('#docDel').hidden = !bizDoc;
-    var review = !!savedDoc && bizDoc === savedDoc && !(OP.account(email) || {}).bizAsk; // 재제출 요청을 받으면 파일을 바꿀 수 있음
+    var review = stage() === 'review'; // 검토 중에만 파일 변경 불가 (재제출 요청·미제출이면 바꿀 수 있음)
     var lock = review;
     $('#docBtn').classList.toggle('off', lock); $('#docBtn').setAttribute('aria-disabled', lock); $('#docFile').disabled = lock;
     $('#docHelp').textContent = review ? '인증 검토 중에는 파일을 변경할 수 없습니다.' : bizDoc ? '제출하면 인증 검토가 시작됩니다.' : 'PDF, JPG, PNG 파일을 올려 주세요.';
@@ -199,7 +200,7 @@
   $('#docDel').addEventListener('click', function () {
     if (!savedDoc || bizDoc !== savedDoc) { bizDoc = savedDoc; bizFile = null; showDoc(); $('#docNote').hidden = true; return; } // 저장 전 고른 파일은 바로 취소
     OP.my.confirm('사업자등록증을 삭제하시겠습니까?', '삭제하면 인증 검토가 중단됩니다. 인증을 받으려면 다시 올려 주세요.', '삭제', function () {
-      bizDoc = savedDoc = ''; OP.saveAccount(email, { bizDoc: '' }); OP.files.del('biz:acc:' + email); showDoc(); drawState(); OP.mypage('verify'); $('#docNote').hidden = true;
+      bizDoc = savedDoc = ''; OP.saveAccount(email, { bizDoc: '', bizSub: 0 }); if (SE) SE.lock(false); OP.files.del('biz:acc:' + email); showDoc(); drawState(); OP.mypage('verify'); $('#docNote').hidden = true;
       OP.toast('사업자등록증을 삭제했습니다.');
     });
   });
@@ -227,8 +228,8 @@
     OP.my.confirm('파트너 인증을 요청하시겠습니까?', '제출하면 OmicsPharm이 기관 정보와 분석 서비스 정보를 확인합니다.\n검토 중에는 제출한 정보를 수정할 수 없습니다.', '제출하기', function () {
       var data = { ceo: c.value.trim(), bizno: b.value, addr: a.value.trim(), addr2: $('#addr2').value.trim(), bizDoc: bizDoc };
       var a0 = OP.account(email) || {};
-      if (bizFile || a0.bizAsk) { data.bizAt = Date.now(); data.bizReAt = a0.bizAsk ? data.bizAt : 0; data.bizAsk = null; } // 새 파일 또는 재제출 요청 상태에서 제출 → 요청 해제, 다시 검토 (분석 서비스만 보완 요청이면 파일을 안 바꿔도 됨)
-      var msg = bizDoc !== a0.bizDoc || a0.bizAsk ? '인증 검토를 요청했습니다.' : '제출한 내용이 저장되었습니다.'; // 새 파일, 재제출 → 인증 검토 시작
+      data.bizSub = data.bizAt = Date.now(); data.bizReAt = a0.bizAsk ? data.bizAt : 0; data.bizAsk = null; // [제출하기] = 인증 검토 시작 (재제출 요청 상태면 요청 해제)
+      var msg = '인증 검토를 요청했습니다.';
       if (bizFile) { OP.files.put('biz:acc:' + email, bizFile); bizFile = null; }
       savedDoc = bizDoc;
       OP.saveAccount(email, data);

@@ -11,10 +11,10 @@
      데모: 로그인 가능한 분석파트너(partner@omicspharm.test)는 계정 값(op.accounts)을, 가상 파트너는 op.partnerReview를 바꾼다 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261211a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210o">
-<script src="assets/common/site.js?v=20261210e"></script>
+<script src="assets/common/site.js?v=20261211a"></script>
 <script src="assets/common/projects-data.js?v=20261030a"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261210d"></script>
+<script src="assets/common/mypage.js?v=20261211a"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/manage.js?v=20261112a"></script>
 <script src="assets/common/svc-spec.js?v=20261030a"></script>
@@ -135,7 +135,7 @@
         o.org = a.org || p.org; o.name = a.name || p.name; o.nick = a.nick || o.nick; o.dept = a.dept || o.dept; o.tel = a.phone || p.tel; o.ceo = a.ceo; o.bizno = a.bizno; o.addr = [a.addr, a.addr2].filter(Boolean).join(' '); o.doc = a.bizDoc;
         o.svc = (a.services || []).map(function (x) { return x.svc; }).filter(Boolean); if (!o.svc.length) o.svc = p.svc;
         o.ask = a.bizAsk || null; o.okAt = a.bizOkAt || (a.verified ? T0 - 864e5 * 20 : 0); o.real = true; o.at = a.bizAt || o.at;
-        o.st = a.verified ? 'ok' : o.ask ? 'ask' : !o.doc ? 'none' : 'review';
+        o.st = a.verified ? 'ok' : o.ask ? 'ask' : a.bizSub ? 'review' : 'none'; // 검토 중 = [제출하기]를 누른 뒤 (2026-12-11)
       } else { // 가상 파트너: 인증 파트너는 인증 완료, 미인증(새봄랩)은 검토 중으로 시작 + 컨설턴트 처리 기록(op.partnerReview)
         var r = rv()[p.key] || {};
         o.ceo = '홍길동'; o.bizno = '000-00-00000'; o.addr = '서울특별시 강서구 마곡중앙로 00'; o.doc = '사업자등록증_' + p.org + '.pdf';
@@ -217,7 +217,7 @@
     if ($('#okBtn')) $('#okBtn').addEventListener('click', function () { okDo(o); });
     if ($('#askBtn')) $('#askBtn').addEventListener('click', function () { askDo(o); });
     if ($('#reset')) $('#reset').addEventListener('click', function () {
-      if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: null, bizDoc: o.doc || '사업자등록증_' + o.org + '.pdf' });
+      if (o.real) OP.saveAccount(o.key, { verified: false, bizAsk: null, bizSub: Date.now(), bizDoc: o.doc || '사업자등록증_' + o.org + '.pdf' });
       else setRv(o.key, { st: 'review' });
       OP.toast('인증 검토 중으로 되돌렸습니다.'); detail(o.key);
     });

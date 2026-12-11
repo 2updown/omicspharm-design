@@ -163,7 +163,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
           var h = 'mypage-partners.html?key=' + encodeURIComponent(p.key), at, re = false, org = p.org;
           if (p.login) { // 로그인 가능한 데모 분석파트너: 계정 값 기준
             var a = OP.account(p.key) || {};
-            if (a.verified || a.bizAsk || !a.bizDoc) return;
+            if (a.verified || a.bizAsk || !a.bizSub) return; // 검토 요청 = [제출하기] (2026-12-11)
             at = a.bizAt || new Date(2026, 9, 8).getTime(); re = !!a.bizReAt && a.bizReAt === a.bizAt; org = a.org || org;
           } else { // 가상 파트너: 미인증(새봄랩)은 검토 중으로 시작
             if (p.verified || (PR[p.key] && PR[p.key].st && PR[p.key].st !== 'review')) return;
