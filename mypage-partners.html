@@ -175,7 +175,7 @@
       var R = L.filter(function (o) { return (!tab[2] || tab[2].indexOf(o.st) > -1) && (!sv || svcTxt(o).indexOf(sv) > -1) && (!og || o.org === og) && (!q || [o.dept, o.name, o.nick, o.tel].join(' ').indexOf(q) > -1); });
       $('#n').textContent = R.length;
       $('#tb').innerHTML = R.length ? R.map(function (o, i) {
-        return '<tr><td class="c">' + (R.length - i) + '</td><td>' + esc(svcTxt(o)) + '</td><td class="t">' + esc(o.org) + '</td><td>' + esc(o.dept || '-') + '</td><td>' + esc(o.name || '-') + '</td><td class="mail">' + esc(o.mail || '-') + '</td>' +
+        return '<tr><td class="c">' + (R.length - i) + '</td><td>' + esc(svcTxt(o)) + '</td><td>' + esc(o.org) + '</td><td>' + esc(o.dept || '-') + '</td><td>' + esc(o.name || '-') + '</td><td class="mail">' + esc(o.mail || '-') + '</td>' +
           '<td class="c">' + projectsOf(o).length + '</td><td class="c"><span class="st ' + CLS[o.st] + '">' + LABEL[o.st] + '</span></td><td class="c"><a class="mg-view" href="mypage-partners.html?key=' + encodeURIComponent(o.key) + '">상세보기</a></td></tr>';
       }).join('') : '<tr><td colspan="9" class="mg-empty">해당하는 분석파트너가 없습니다.</td></tr>';
     };

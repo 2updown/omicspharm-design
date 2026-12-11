@@ -67,7 +67,7 @@
       var L = CL.filter(function (c) { return (!o || c.org === o) && (!q || [c.dept, c.name, c.nick, c.tel].join(' ').indexOf(q) > -1); });
       $('#n').textContent = L.length;
       $('#tb').innerHTML = L.length ? L.map(function (c, i) {
-        return '<tr><td class="c">' + (L.length - i) + '</td><td class="t">' + esc(c.org) + '</td><td>' + esc(c.dept) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.nick) + '</td><td class="mail">' + esc(c.email) + '</td><td>' + esc(M.tel(c.tel)) + '</td>' +
+        return '<tr><td class="c">' + (L.length - i) + '</td><td>' + esc(c.org) + '</td><td>' + esc(c.dept) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.nick) + '</td><td class="mail">' + esc(c.email) + '</td><td>' + esc(M.tel(c.tel)) + '</td>' +
           '<td class="c">' + projectsOf(c).length + '</td><td class="c"><a class="mg-view" href="mypage-clients.html?nick=' + encodeURIComponent(c.nick) + '">상세보기</a></td></tr>';
       }).join('') : '<tr><td colspan="9" class="mg-empty">검색 결과가 없습니다.</td></tr>';
     };
