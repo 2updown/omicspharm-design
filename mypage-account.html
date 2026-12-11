@@ -419,7 +419,7 @@
     ['#ceo', '#bizno', '#addr', '#addr2'].forEach(function (k) { $(k).disabled = cOk; }); document.querySelector('#secOrg .addr .btn').disabled = cOk; $('#orgActions').hidden = cOk; // 확인 완료 후: 검색 버튼은 보이되 비활성
     if (cOk) return;
     $('#docBtn').textContent = bizDoc ? '파일 변경' : '파일 선택';
-    $('#docHelp').textContent = bizDoc ? '프로젝트 등록 시 이 파일이 함께 제출됩니다.' : '프로젝트 등록 시 필요합니다. 미리 올려 두면 의뢰할 때 다시 올리지 않아도 됩니다. 첨부 파일은 최대 1개, 30MB까지 등록 가능합니다.';
+    $('#docHelp').textContent = bizDoc ? '프로젝트 등록 시 이 파일이 함께 제출됩니다.' : '첨부 파일은 최대 1개, 30MB까지 등록 가능합니다.';
   }
   if (hasDoc) {
     $('#secOrg').hidden = false;

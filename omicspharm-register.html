@@ -232,7 +232,7 @@
   .bar .save{display:none}
   /* 사업자등록증 */
   .docrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .docrow .dname{min-width:0;max-width:100%;padding:0 14px;height:40px;display:inline-flex;align-items:center;border:1px solid var(--n300);border-radius:var(--r-btn);background:#fff;font-size:14px;color:var(--n900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .docrow .dname{width:343px;min-width:0;max-width:100%;padding:0 14px;height:40px;display:inline-flex;align-items:center;border:1px solid var(--n300);border-radius:var(--r-btn);background:#fff;font-size:14px;color:var(--n900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .docrow .dname.none{color:var(--ink4)}
   .docrow .dname.lock{background:var(--n100);color:var(--ink3);cursor:default} /* 인증된 사업자등록증: '기타' 비활성 입력칸과 같은 모양 */
   .btn.sm{height:40px;font-size:14px;cursor:pointer}
@@ -1338,7 +1338,7 @@
     var ss=OP.session(), acc=ss?(OP.account(ss.email)||{}):{}, ok=DOC&&DOC===DOC_SAVED&&acc.bizOk&&acc.bizOkName===DOC; // 확인 완료된 파일은 여기서 바꾸지 않음 (내 정보 관리에서 삭제 후 다시 올림)
     $('#rDocBtn').style.display=ok?'none':''; n.classList.toggle('lock',!!ok); $('#rDocBadge').hidden=!ok;
     if(ok){ $('#rDocHelp').textContent='OmicsPharm 확인이 완료된 사업자등록증이 함께 제출됩니다.'; return; }
-    $('#rDocHelp').textContent=DOC&&DOC===DOC_SAVED?'내 정보 관리에 등록된 사업자등록증이 함께 제출됩니다.':DOC?'제출하면 내 정보 관리에도 저장됩니다.':'의뢰를 제출하려면 사업자등록증이 필요합니다. 첨부 파일은 최대 1개, 30MB까지 등록 가능합니다.';
+    $('#rDocHelp').textContent=DOC&&DOC===DOC_SAVED?'내 정보 관리에 등록된 사업자등록증이 함께 제출됩니다.':DOC?'제출하면 내 정보 관리에도 저장됩니다.':'첨부 파일은 최대 1개, 30MB까지 등록 가능합니다.';
   }
   (function(){
     var ss=OP.session(), acc=ss?(OP.account(ss.email)||{}):{};
