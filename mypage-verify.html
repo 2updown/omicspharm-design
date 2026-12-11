@@ -20,6 +20,8 @@
   .card form { display:flex; flex-direction:column; gap:20px; }
   .card-head .op-vchip { margin-left:8px; }
   /* 인증 절차 (안내용): 일러스트(assets/verify/step1~3.svg) + 제목 + 설명, 가운데 정렬 3칸. 진행 상태는 위 인포박스에서 보여 줌 */
+  /* 피그마와 같은 간격 (2026-12-11): 제목·카드 사이 모두 24 */
+  .main { gap:24px !important; } .main > .mtitle { margin-bottom:0 !important; } /* 공통 마이페이지 규칙(섹션 64, 제목 16)보다 우선 */
   .vsteps { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:8px 0 0; padding:0; list-style:none; }
   .vsteps li { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
   .vsteps li img { width:112px; height:112px; margin-bottom:6px; }
