@@ -13,7 +13,13 @@
       document.addEventListener('DOMContentLoaded', top0); window.addEventListener('load', function () { top0(); setTimeout(top0, 0); }); // 브라우저가 이전 위치로 되돌린 뒤에도 맨 위로
     }
   } catch (e0) {}
-  var SEED_SVC = [{ svc: '단백체', st: '즉시 수행 가능', from: '20', to: '30' }, { svc: '대사체', st: '즉시 수행 가능', from: '15', to: '25' }, { svc: '바이오의약품·ADC', st: '사전협의 필요', from: '30', to: '45' }]; // 데모 분석파트너의 분석 서비스 정보
+  // 데모 분석파트너 분석 서비스 세부 항목 (2026-12-11: 인증 때 서비스별 필수 항목까지 채워야 하므로 예시도 채운 상태로)
+  var SEED_F = {
+    '단백체': { types: ['비표적 단백체', 'PTM'], ptm: ['Phosphorylation'], quantification: ['상대정량'], method_readiness: ['기존 분석법 적용 가능'], purpose: ['단백질 발현 비교', '바이오마커 후보'], results: ['단백질 동정', '상대정량'], statistics: ['PCA', 'Volcano plot'], prep: ['TMT'], technology: ['DDA', 'DIA'], equipment: ['Orbitrap'], organisms: ['Human', 'Mouse'], materials: ['조직', '동결 조직'], deliverables: ['Raw data', '국문 보고서'], standard_support: ['내부표준물질 합성·확보 가능'], execution_status: '즉시 수행 가능' },
+    '대사체': { types: ['비표적 대사체', '표적 대사체'], platform: ['LC-MS'], mode: ['Positive+Negative'], panels: ['Amino acid·BCAA'], quantification: ['상대정량'], method_readiness: ['기존 분석법 적용 가능'], validation: ['Linearity'], followup: ['후보물질 표적 정량'], purpose: ['대사체 탐색', '군 간 차이'], results: ['검출·동정', '상대정량'], statistics: ['PCA', 'Heatmap'], organisms: ['Human', 'Mouse'], materials: ['조직', '동결 조직'], deliverables: ['Raw data', '결과표'], standard_support: ['내부표준물질 합성·확보 가능'], execution_status: '즉시 수행 가능' },
+    '바이오의약품·ADC': { types: ['Intact mass', 'Peptide mapping'], product: ['단일클론항체', 'ADC'], purpose: ['동일성·구조 확인'], organisms: ['Human'], materials: ['항체 원액 / 정제 항체'], deliverables: ['Raw data', '국문 보고서'], execution_status: '사전협의 필요' }
+  };
+  var SEED_SVC = [{ svc: '단백체', st: '즉시 수행 가능', from: '20', to: '30', f: SEED_F['단백체'] }, { svc: '대사체', st: '즉시 수행 가능', from: '15', to: '25', f: SEED_F['대사체'] }, { svc: '바이오의약품·ADC', st: '사전협의 필요', from: '30', to: '45', f: SEED_F['바이오의약품·ADC'] }]; // 데모 분석파트너의 분석 서비스 정보
   var ACC_KEY = 'op.accounts', SES_KEY = 'op.session';
   var DEMO_PW = 'Demo@1234';
   var SEED = {
@@ -40,7 +46,7 @@
       // 예전 기호 이름(○○…)으로 저장된 데모 계정 값을 새 가상 이름으로
       var REN = [['○○분석센터', '세움분석센터'], ['○○연구소', '한결연구소']];
       Object.keys(st).forEach(function (k) { var a = st[k]; if (!a) return; ['org', 'bizDoc', 'bizOkName'].forEach(function (f) { if (typeof a[f] === 'string') REN.forEach(function (r) { a[f] = a[f].split(r[0]).join(r[1]); }); }); });
-      Object.keys(SEED).forEach(function (k) { if (st[k]) { all[k] = Object.assign({}, SEED[k], st[k]); ['phone', 'nick', 'dept', 'country'].forEach(function (f) { if (!st[k][f]) all[k][f] = SEED[k][f]; }); if (st[k].bizno === '000-00-00000') all[k].bizno = SEED[k].bizno; } }); // 예전 데모 사업자등록번호(000-00-00000)는 예시 번호로 // 예전에 빈 값으로 저장된 데모 계정도 필수값(부서 등)이 채워지게
+      Object.keys(SEED).forEach(function (k) { if (st[k]) { all[k] = Object.assign({}, SEED[k], st[k]); ['phone', 'nick', 'dept', 'country'].forEach(function (f) { if (!st[k][f]) all[k][f] = SEED[k][f]; }); if (st[k].bizno === '000-00-00000') all[k].bizno = SEED[k].bizno; } if (all[k] && all[k].role === 'partner' && all[k].services) all[k].services = all[k].services.map(function (o) { var has = o.f && Object.keys(o.f).some(function (x) { return [].concat(o.f[x] || []).length; }); return has || !SEED_F[o.svc] ? o : Object.assign({}, o, { f: JSON.parse(JSON.stringify(SEED_F[o.svc])) }); }); }); /* 예전에 세부 항목 없이 저장된 데모 분석 서비스는 예시 세부 항목으로 채움 (2026-12-11) */ // 예전 데모 사업자등록번호(000-00-00000)는 예시 번호로 // 예전에 빈 값으로 저장된 데모 계정도 필수값(부서 등)이 채워지게
       return all;
     },
     account: function (email) { return OP.accounts()[String(email || '').trim().toLowerCase()] || null; },
