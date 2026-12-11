@@ -200,7 +200,7 @@
   $('#docDel').addEventListener('click', function () {
     if (!savedDoc || bizDoc !== savedDoc) { bizDoc = savedDoc; bizFile = null; showDoc(); $('#docNote').hidden = true; return; } // 저장 전 고른 파일은 바로 취소
     OP.my.confirm('사업자등록증을 삭제하시겠습니까?', '삭제하면 인증 검토가 중단됩니다. 인증을 받으려면 다시 올려 주세요.', '삭제', function () {
-      bizDoc = savedDoc = ''; OP.saveAccount(email, { bizDoc: '', bizSub: 0 }); if (SE) SE.lock(false); OP.files.del('biz:acc:' + email); showDoc(); drawState(); OP.mypage('verify'); $('#docNote').hidden = true;
+      bizDoc = savedDoc = ''; OP.saveAccount(email, { bizDoc: '', bizSub: 0 }); orgBase = orgVal(); if (SE) SE.lock(false); OP.files.del('biz:acc:' + email); showDoc(); drawState(); OP.mypage('verify'); $('#docNote').hidden = true;
       OP.toast('사업자등록증을 삭제했습니다.');
     });
   });
@@ -231,7 +231,7 @@
       data.bizSub = data.bizAt = Date.now(); data.bizReAt = a0.bizAsk ? data.bizAt : 0; data.bizAsk = null; // [제출하기] = 인증 검토 시작 (재제출 요청 상태면 요청 해제)
       var msg = '인증 검토를 요청했습니다.';
       if (bizFile) { OP.files.put('biz:acc:' + email, bizFile); bizFile = null; }
-      savedDoc = bizDoc;
+      savedDoc = bizDoc; orgBase = orgVal(); // 제출하면 기준값 갱신
       OP.saveAccount(email, data);
       $('#docNote').hidden = true; showDoc(); drawState(); OP.mypage('verify');
       OP.toast(msg);
@@ -240,6 +240,18 @@
 
   // 분석 서비스 정보: 인증 전·후 모두 입력·수정 가능 (svc-editor.js). 검토 중에만 잠금. 2026-12-11: 인증 후 보기 전용(인증 때 기록) 없앰. 수정 이력·알림은 추후 셀키에서 개발
   var SE = OP.svcEditor($('#svc'), { email: email, lock: !V() && stage() === 'review' }); showDoc();
+  // 기관 정보를 고치다 나가려 하면 확인 (2026-12-11). 분석 서비스는 svc-editor가 따로 확인 (둘 다면 한 번만)
+  var orgKeys = ['#ceo', '#bizno', '#addr', '#addr2'], orgVal = function () { return orgKeys.map(function (k) { return $(k).value.trim(); }).join('|') + '|' + bizDoc; };
+  var orgBase = orgVal(), orgLeaving = false;
+  var orgDirty = function () { return !V() && stage() !== 'review' && orgVal() !== orgBase; };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]'); if (!a || orgLeaving || e.defaultPrevented) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || a.target === '_blank' || /^(mailto|tel|javascript):/.test(h)) return;
+    if (!orgDirty()) return;
+    e.preventDefault();
+    OP.my.confirm('작성을 취소하시겠습니까?', '지금 나가면 저장되지 않은 내용이 사라집니다.', '나가기', function () { orgLeaving = true; location.href = a.href; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (!orgLeaving && orgDirty() && !(SE && SE.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   if (location.hash === '#svc') setTimeout(function () { $('#svc').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); // 알림·인증 안내 팝업에서 온 경우
 })();
 </script>
