@@ -29,6 +29,8 @@
   .prow2 .m { flex:none; width:120px; font-size:13px; color:var(--gray-500); text-align:right; }
   /* 인증 상태 = DS badge_basic (2026-12-11): 검토 필요 tertiary orange(컨설턴트가 처리할 일) / 재제출 요청 tertiary gray / 인증 완료 tertiary blue / 미제출 outline gray */
   .st { flex:none; white-space:nowrap; display:inline-flex; align-items:center; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:500; line-height:18px; letter-spacing:-.12px; }
+  .v-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .v-acts .btn { height:40px; padding:0 16px; }
   .st.review { color:#fd4900; background:#ffecd2; }
   .st.ask { color:#525252; background:#f5f5f5; }
   .st.ok { color:#0065f4; background:#d7ebff; }
@@ -204,12 +206,13 @@
         row('대표자명', esc(o.ceo || '-')) + row('사업자등록번호', esc(o.bizno || '-')) + row('주소', esc(o.addr || '-')) +
         row('분석 서비스', svcHTML(o)) +
         row('사업자등록증', o.doc
-          ? '<div class="doc2"><span class="fname"><img src="assets/auth/ic-paperclip.svg" alt="">' + esc(o.doc) + '</span><button type="button" class="btn" id="view">보기</button>' +
-            (act ? '<button type="button" class="btn primary" id="okBtn">인증 완료</button><button type="button" class="btn" id="askBtn">재제출 요청</button>' : '') + '</div>' +
+          ? '<div class="doc2"><span class="fname"><img src="assets/auth/ic-paperclip.svg" alt="">' + esc(o.doc) + '</span><button type="button" class="btn" id="view">보기</button></div>' +
             (note ? '<p class="note2">' + esc(note) + '</p>' : '') +
             (o.st !== 'review' ? '<p><button type="button" class="demo-reset" id="reset">데모: 검토 필요로 되돌리기</button></p>' : '')
           : '<p class="note2">' + esc(note) + '</p>') +
       '</div>' +
+      // [재제출 요청] [인증 완료]: 파트너 인증 정보를 다 본 뒤 누르도록 표 아래 오른쪽 (2026-12-11, 피그마와 같게)
+      (act && o.doc ? '<div class="v-acts"><button type="button" class="btn" id="askBtn">재제출 요청</button><button type="button" class="btn primary" id="okBtn">인증 완료</button></div>' : '') +
       '<p class="mg-sub">프로젝트</p><div id="pt"></div>';
     OP.manage.projTable($('#pt'), projectsOf(o));
     [].forEach.call(document.querySelectorAll('.svcd-h'), function (b) { b.addEventListener('click', function () { var d = b.parentNode, on = !d.classList.contains('open'); d.classList.toggle('open', on); b.setAttribute('aria-expanded', on); }); });
