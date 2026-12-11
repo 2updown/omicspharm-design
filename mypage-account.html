@@ -10,9 +10,9 @@
      데모: 저장은 이 브라우저 localStorage(op.accounts)에만 된다 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261211a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210o">
-<script src="assets/common/site.js?v=20261211a"></script>
+<script src="assets/common/site.js?v=20261211b"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261211a"></script>
+<script src="assets/common/mypage.js?v=20261211b"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <style>
   .card form { display:flex; flex-direction:column; gap:20px; }
@@ -198,7 +198,7 @@
           <div class="field"><label class="flabel" for="bizno">사업자등록번호</label><div class="fbody"><input class="inp" id="bizno" inputmode="numeric" placeholder="000-00-00000" maxlength="12" autocomplete="off"></div></div>
           <div class="field"><label class="flabel" for="addr">주소</label><div class="fbody"><div class="addr" style="max-width:420px" data-addr-box><input class="inp" id="addr" placeholder="예) 세화로 168, 도산대로 33" readonly data-addr><button type="button" class="btn line" data-addr>검색</button></div><input class="inp" style="max-width:420px" id="addr2" placeholder="상세주소를 입력하세요." autocomplete="off" data-addr2></div></div>
           <div class="field" id="rowDoc" hidden><div class="flabel">사업자등록증</div><div class="fbody">
-            <div class="doc"><span class="fname" id="docName"></span><button type="button" class="op-fx" id="docDel" aria-label="첨부 파일 빼기" hidden></button><span class="op-vchip ok lg" id="docBadge" hidden>인증완료</span><label class="btn" for="docFile" id="docBtn">파일 선택</label>
+            <div class="doc"><span class="fname" id="docName"></span><button type="button" class="op-fx" id="docDel" aria-label="첨부 파일 빼기" hidden></button><span class="op-vchip ok lg" id="docBadge" hidden>인증 완료</span><label class="btn" for="docFile" id="docBtn">파일 선택</label>
               <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png"></div>
             <p class="help" id="docHelp"></p>
             <p class="note" id="docNote" hidden style="font-size:12px;line-height:18px;color:var(--teal-700);font-weight:500">아래 저장하기를 눌러야 반영됩니다.</p></div></div>
@@ -349,10 +349,10 @@
   }
 
   $('#vEmail').textContent = email;
-  // 회원 유형 인증 배지: 사업자등록증 '인증완료'와 같은 크기 (op-vchip lg, 2026-12-11)
+  // 회원 유형 인증 배지: 사업자등록증 '인증 완료'와 같은 크기 (op-vchip lg, 2026-12-11)
   function vrole() {
   $('#vRole').innerHTML = OP.my.esc(OP.ROLE_LABEL[me.s.role] || '') +
-    (me.s.role === 'partner' ? '<span class="op-vchip lg' + (OP.partnerVerified() ? ' ok">인증' : '">미인증') + '</span>' 
+    (me.s.role === 'partner' ? '<span class="op-vchip lg' + (OP.partnerVerified() ? ' ok">인증 완료' : '">미인증') + '</span>' 
       : '');
   }
   vrole();
@@ -461,7 +461,7 @@
     $('#docBtn').hidden = true; $('#docDel').hidden = true; $('#docHelp').hidden = true;
     // 인증 상태 (파트너 인증 화면과 같은 기준): 인증완료 / 재제출 요청 / 인증 검토 중 / 미제출
     var b = $('#docBadge'), ok = OP.partnerVerified(); b.hidden = false; lockOrg(ok);
-    b.textContent = ok ? '인증완료' : acc.bizAsk ? '재제출 요청' : acc.bizSub ? '인증 검토 중' : '미제출';
+    b.textContent = ok ? '인증 완료' : acc.bizAsk ? '재제출 요청' : acc.bizSub ? '인증 검토 중' : '미제출';
     b.className = 'op-vchip lg' + (ok ? ' ok' : '');
   }
 

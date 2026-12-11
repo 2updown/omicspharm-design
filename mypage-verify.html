@@ -9,9 +9,9 @@
      인증 상태 안내 / 인증 절차 / 기관 정보 + 사업자등록증 / 분석 서비스 정보(2026-12-09 추가: 인증 전에는 여기서 입력, 인증 후에는 인증 때 기록을 보기 전용으로 두고 수정은 [분석 서비스 정보]에서). 데모: 저장은 이 브라우저 localStorage(op.accounts)와 IndexedDB(op-files)에만 된다 -->
 <link rel="stylesheet" href="assets/common/site.css?v=20261211a">
 <link rel="stylesheet" href="assets/common/mypage.css?v=20261210o">
-<script src="assets/common/site.js?v=20261211a"></script>
+<script src="assets/common/site.js?v=20261211b"></script>
 <script src="assets/common/consult.js?v=20261106b"></script>
-<script src="assets/common/mypage.js?v=20261211a"></script>
+<script src="assets/common/mypage.js?v=20261211b"></script>
 <script src="assets/common/flow.js?v=20261126f"></script>
 <script src="assets/common/svc-spec.js?v=20261030a"></script>
 <script src="assets/common/svc-editor.js?v=20261210b"></script>
@@ -149,7 +149,7 @@
   function askTitle() { return '요청 사유를 확인하고 다시 제출해주세요.'; }
   function drawState() {
     var st = stage(), B = $('#stBox');
-    $('#stChip').innerHTML = '<span class="op-vchip' + (st === 'ok' ? ' ok">인증' : '">미인증') + '</span>';
+    $('#stChip').innerHTML = '<span class="op-vchip' + (st === 'ok' ? ' ok">인증 완료' : '">미인증') + '</span>';
     var T = {
       none: ['hl', '아직 인증되지 않은 분석파트너입니다.', ['아래에서 기관 정보와 분석 서비스 정보를 입력하고 제출하면 인증 검토가 시작됩니다.', '분석 서비스 정보는 인증 검토 때 함께 확인하며, 견적 확인과 OmicsPharm 컨설턴트의 프로젝트 매칭에 활용됩니다.', '인증 전에는 공개 프로젝트 열람만 가능합니다.']],
       ask: ['warn', askTitle(), ['사유: ' + (((OP.account(email) || {}).bizAsk || {}).note || '-'), '아래에서 내용을 고쳐 제출하면 다시 인증 검토가 시작됩니다.']],
