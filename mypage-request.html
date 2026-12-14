@@ -81,7 +81,7 @@
   .qt .h > :first-child, .qt .r > :first-child { padding:0 12px; }
   .qt .r { min-height:48px; padding:8px 0; border-bottom:1px solid var(--gray-200); font-size:14px; line-height:20px; }
   .qt .r.win { background:var(--teal-50); }
-  .qt .r input[type=radio] { display:block; width:20px; height:20px; margin:0 auto 0 2px; accent-color:var(--teal-600); cursor:pointer; }
+  .qt .r input[type=radio] { display:block; appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0 auto 0 2px; cursor:pointer; background:url(assets/auth/radio-off.svg) center/20px no-repeat; } .qt .r input[type=radio]:checked { background-image:url(assets/auth/radio-on.svg); } /* DS checkbox_item round S(20) (2026-12-14) */
   .qt .who b { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:16px; font-weight:500; line-height:22px; word-break:keep-all; overflow-wrap:anywhere; } /* 이름과 배지 가운데 맞춤 (2026-11-02) */
   .qt .who span { font-size:12px; line-height:18px; color:var(--gray-500); }
   .qt .who .svcm { display:flex; align-items:center; gap:6px; margin-top:2px; font-size:12px; font-weight:500; line-height:18px; color:#fd4900; }
@@ -275,7 +275,7 @@
   .b-pop[hidden] { display:none; }
   .b-pop label { display:flex; align-items:center; gap:8px; height:36px; padding:0 8px; border-radius:6px; font-size:14px; white-space:nowrap; cursor:pointer; }
   .b-pop label:hover { background:var(--gray-50); }
-  .b-pop input { width:16px; height:16px; accent-color:var(--teal-600); }
+  .b-pop input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/20px no-repeat; } .b-pop input:checked { background-image:url(assets/auth/checkbox-on.svg); } /* DS checkbox_item basic S(20) (2026-12-14) */
   .b-pop .n { margin-left:auto; padding-left:12px; font-size:12px; color:var(--gray-400); }
   .b-pop.wide { min-width:300px; gap:10px; padding:12px; }
   .b-pop .dr { display:flex; align-items:center; gap:6px; } .b-pop .dr input { flex:1; width:auto; height:36px; padding:0 8px; border:1px solid var(--gray-300); border-radius:6px; font:inherit; font-size:13px; }
@@ -388,13 +388,13 @@
   .qg { display:flex; flex-direction:column; gap:6px; }
   .qg-h { font-size:14px; font-weight:600; line-height:20px; }
   .qg-h b { font-weight:500; color:var(--gray-500); }
-  .qg-h .qg-l { display:inline-flex; align-items:center; gap:8px; cursor:pointer; } .qg-h .qg-cb { width:18px; height:18px; margin:0; accent-color:var(--teal-600); } /* 묶음 전체 선택 (2026-11-02) */
+  .qg-h .qg-l { display:inline-flex; align-items:center; gap:8px; cursor:pointer; } .qg-h .qg-cb { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/20px no-repeat; } .qg-h .qg-cb:checked { background-image:url(assets/auth/checkbox-on.svg); } .qg-h .qg-cb:indeterminate { background-image:url(assets/auth/checkbox-mixed.svg); } /* 묶음 전체 선택 (2026-11-02) */
   .qg-h.ok { color:var(--teal-700); } .qg-h.miss { color:#ca0008; } .qg-h.none, .qg-h.other, .qg-h.unv { color:var(--gray-500); }
   .qr { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:start; gap:12px; padding:12px 14px; border:1px solid var(--gray-200); border-radius:10px; background:#fff; cursor:pointer; }
   .qr:hover { border-color:var(--teal-500, #00bba6); }
   .qr:has(input:checked) { border-color:var(--teal-600); background:#f7fdfb; }
   .qr.off { cursor:default; background:var(--gray-50); } .qr.off:hover { border-color:var(--gray-200); }
-  .qr input { width:18px; height:18px; margin-top:2px; accent-color:var(--teal-600); }
+  .qr input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/20px no-repeat; margin-top:1px; } .qr input:checked { background-image:url(assets/auth/checkbox-on.svg); } /* DS checkbox_item basic S(20) (2026-12-14) */
   .qr .nm { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; }
   .qr .nm b { font-size:15px; font-weight:600; line-height:22px; }
   .qr .nm small { font-size:12px; line-height:18px; color:var(--gray-500); word-break:break-all; }
@@ -413,7 +413,7 @@
   .qmail .box.qm2.qmp { max-width:1120px; } /* 견적 제안 보내기: 표라서 넓게 (2026-11-02) */
   .qm-tbl td:nth-child(2), .qm-tbl td:nth-child(3), .qm-tbl td:nth-child(4) { white-space:nowrap; }
   .qm-tbl td.ml { word-break:break-all; } .qm-tbl td.st { white-space:nowrap; color:var(--gray-500); } .qm-tbl tr.was td.st { color:var(--teal-700); }
-  .qm-tbl input[type=checkbox] { width:18px; height:18px; accent-color:var(--teal-600); vertical-align:middle; }
+  .qm-tbl input[type=checkbox] { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/20px no-repeat; vertical-align:middle; } .qm-tbl input[type=checkbox]:checked { background-image:url(assets/auth/checkbox-on.svg); } .qm-tbl input[type=checkbox]:disabled { background-image:url(assets/auth/checkbox-disabled.svg); cursor:default; } /* DS checkbox_item basic S(20) (2026-12-14) */
   .qm-sum:empty { display:none; } /* 견적 제안 보내기(직접 고르기)는 AI 요약 줄 없음 */
   .qm-none { padding:40px 0; text-align:center; font-size:14px; color:var(--gray-500); }
   .qm-tabs { display:flex; gap:4px; margin-top:20px; border-bottom:1px solid var(--gray-200); overflow-x:auto; }

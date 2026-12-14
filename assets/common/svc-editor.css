@@ -24,8 +24,8 @@
 .svc-ed .opts label { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:20px; cursor:pointer; }
 .svc-ed .opts input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(../auth/checkbox-off.svg) center/contain no-repeat; }
 .svc-ed .opts input:checked { background-image:url(../auth/checkbox-on.svg); }
-.svc-ed .opts input[type=radio] { border-radius:50%; background:#fff; border:1.5px solid var(--gray-300); }
-.svc-ed .opts input[type=radio]:checked { border:0; background:var(--teal-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+.svc-ed .opts input[type=radio] { background:url(../auth/radio-off.svg) center/20px no-repeat; } /* DS checkbox_item round S(20): 20px 틀 안 16px (2026-12-14) */
+.svc-ed .opts input[type=radio]:checked { background-image:url(../auth/radio-on.svg); }
 .svc-ed .opts input:focus-visible { outline:2px solid var(--teal-600); outline-offset:2px; }
 .svc-ed .add { align-self:flex-start; }
 .svc-ed .sec { padding:14px 0 6px; font-size:13px; font-weight:600; line-height:18px; color:#000; border-bottom:1px solid var(--gray-200); }

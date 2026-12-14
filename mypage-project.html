@@ -92,7 +92,7 @@
   .unread { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:8px; background:var(--gray-100); font-size:14px; line-height:20px; color:var(--gray-600); }
   .unread b { color:var(--orange-600); font-weight:600; }
   .unread label { display:inline-flex; align-items:center; gap:6px; flex:none; font-weight:500; color:var(--gray-700); cursor:pointer; }
-  .unread input { width:16px; height:16px; accent-color:var(--teal-600); }
+  .unread input { appearance:none; -webkit-appearance:none; width:20px; height:20px; margin:0; flex:none; cursor:pointer; background:url(assets/auth/checkbox-off.svg) center/20px no-repeat; } .unread input:checked { background-image:url(assets/auth/checkbox-on.svg); } /* DS checkbox_item basic S(20) (2026-12-14) */
   /* 단계 진행 표시 */
   .stages { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:4px; }
   .stages li { list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13px; font-weight:500; line-height:18px; color:var(--gray-400); text-align:center; }

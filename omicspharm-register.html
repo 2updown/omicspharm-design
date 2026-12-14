@@ -348,7 +348,7 @@
   .dtbl .nm em{font-style:normal;font-size:12px;font-weight:500;color:var(--teal);
     background:var(--teal-bg);border-radius:8px;padding:2px 8px;flex:none}
   .dtbl .dim{color:var(--ink3)}
-  .dtbl input[type=radio]{accent-color:var(--teal);width:16px;height:16px}
+  .dtbl input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;vertical-align:middle;cursor:pointer;background:url(assets/auth/radio-off.svg) center/20px no-repeat} .dtbl input[type=radio]:checked{background-image:url(assets/auth/radio-on.svg)} /* DS checkbox_item round S(20) (2026-12-14) */
   .mempty{padding:50px 0;text-align:center;color:var(--ink3);font-size:13px;line-height:1.7}
   .mfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:16px 22px 20px}
   .mfoot button{display:inline-flex;align-items:center;height:40px;padding:0 16px;
@@ -432,8 +432,8 @@
   .opts input, .items input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;flex:none;cursor:pointer;
     background:url(assets/auth/checkbox-off.svg) center/contain no-repeat}
   .opts input:checked, .items input:checked{background-image:url(assets/auth/checkbox-on.svg)}
-  .opts input[type=radio]{border-radius:50%;background:#fff;border:1.5px solid var(--n300)}
-  .opts input[type=radio]:checked{border:0;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+  .opts input[type=radio]{background:url(assets/auth/radio-off.svg) center/20px no-repeat} /* DS checkbox_item round S(20): 20px 틀 안 16px (2026-12-14) */
+  .opts input[type=radio]:checked{background-image:url(assets/auth/radio-on.svg)}
   .opts input:focus-visible, .items input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   .opts label:hover{color:inherit}
 
@@ -487,8 +487,8 @@
   .svcblk.on{display:block}
   .opts .etcin{width:220px;height:40px;margin-left:-4px;background:#fff;cursor:text} /* 체크박스용 배경 이미지가 입력칸에 붙지 않게 */
   .opts .etcin:disabled{background:var(--n100)}
-  .items input[type=radio]{border-radius:50%;background:#fff;border:1.5px solid var(--n300)}
-  .items input[type=radio]:checked{border:0;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+  .items input[type=radio]{background:url(assets/auth/radio-off.svg) center/20px no-repeat}
+  .items input[type=radio]:checked{background-image:url(assets/auth/radio-on.svg)}
   .fbody > .sl{margin:8px 0 0;font-size:13px;font-weight:600;line-height:20px;color:var(--n500)}
   .fbody > .sl:first-child{margin-top:4px}
   .fbody > .items + .opts{padding-top:0}
@@ -555,8 +555,8 @@
   #listModal .dtbl td{padding:8px 18px;line-height:20px;color:#000;border-bottom:1px solid var(--n200);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #listModal .dtbl .nm em{background:none;border:1px solid var(--teal);color:var(--teal);line-height:18px;letter-spacing:-.12px;padding:1px 7px}
   #listModal .dtbl td:last-child{padding:8px 0;font-size:0}
-  #listModal .dtbl input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;vertical-align:middle;cursor:pointer;border-radius:50%;background:#fff;border:1.5px solid var(--n300)}
-  #listModal .dtbl input[type=radio]:checked{border:0;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+  #listModal .dtbl input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;vertical-align:middle;cursor:pointer;background:url(assets/auth/radio-off.svg) center/20px no-repeat}
+  #listModal .dtbl input[type=radio]:checked{background-image:url(assets/auth/radio-on.svg)}
   #listModal .mempty{padding:40px 0;border-top:2px solid #000;border-bottom:1px solid var(--n200);font-size:14px;line-height:20px;color:var(--n500)}
   #listModal .mfoot button{height:36px;padding:0 12px;min-width:64px;justify-content:center;font-size:14px;font-weight:500;line-height:20px;border-radius:8px}
   .mfoot{padding:0}
