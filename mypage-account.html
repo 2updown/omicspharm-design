@@ -186,8 +186,8 @@
           <div class="field"><label class="flabel" for="country">국가<span class="req">*</span></label><div class="fbody"><select class="inp" id="country"><option>South Korea</option><option>United States</option><option>Japan</option><option>China</option><option>Other</option></select></div></div>
           <!-- 마케팅 정보 수신 (2026-12-11): 기본 정보와 함께 [저장하기]로 반영. 가입 때 [선택] 마케팅 동의 = 두 채널 모두 동의 -->
           <div class="field" id="rowMkt"><div class="flabel">마케팅 정보 수신<small>(선택)</small></div><div class="fbody">
-            <div class="mkrow"><label><input type="checkbox" id="mkt">마케팅 정보 수신 동의</label></div>
-            <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">문자</label></div>
+            <div class="mkrow"><label><input type="checkbox" id="mkt">수신 동의</label></div>
+            <div class="mkrow sub" id="mktCh"><label><input type="checkbox" data-ch="email">이메일</label><label><input type="checkbox" data-ch="sms">SMS/카카오톡</label></div>
             <p class="help mkt-date" id="mktDate" hidden></p></div></div>
         </div>
         <div class="actions"><button type="submit" class="btn primary lg">저장하기</button></div>
@@ -386,7 +386,7 @@
 
   // 마케팅 정보 수신 (2026-12-11): 체크는 화면에서만 바뀌고 기본 정보 [저장하기]로 반영. 저장할 때 바뀌었으면 처리 일자와 결과를 안내 (정보통신망법)
   var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
-  var CH = { email: '이메일', sms: '문자' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // 카카오톡은 동의서에만
+  var CH = { email: '이메일', sms: 'SMS/카카오톡' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // sms = 문자·카카오톡 묶음 (2026-12-15)
   var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
   var mktUI = function () { var c = {}; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { c[i.dataset.ch] = i.checked; }); return { on: $('#mkt').checked && (c.email || c.sms), ch: c }; };
   function syncMkt() { var on = $('#mkt').checked; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.disabled = !on; if (!on) i.checked = false; }); }
@@ -399,7 +399,7 @@
     var a = OP.account(email) || {}, u = mktUI(), old = chOf();
     var same = !!a.mkt === !!u.on && (!u.on || (old.email === !!u.ch.email && old.sms === !!u.ch.sms)); if (same) return '';
     var at = Date.now(); OP.saveAccount(email, { mkt: !!u.on, mktCh: u.on ? { email: !!u.ch.email, sms: !!u.ch.sms } : NONE, mktAt: at });
-    var list = Object.keys(CH).filter(function (k) { return u.ch[k]; }).map(function (k) { return CH[k]; }).join('·');
+    var list = Object.keys(CH).filter(function (k) { return u.ch[k]; }).map(function (k) { return CH[k]; }).join(', ');
     return ymd(at) + (u.on ? ' 마케팅 정보 수신 동의(' + list + ')가 처리되었습니다.' : ' 마케팅 정보 수신 동의 철회가 처리되었습니다.');
   }
 
