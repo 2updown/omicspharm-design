@@ -43,6 +43,8 @@
   .pass-box .srow { display:flex; gap:8px; }
   .pass-box .srow .inp { flex:1 1 auto; min-width:0; }
   .pass-box .srow .btn { flex:none; width:112px; height:40px; padding:0; font-size:14px; justify-content:center; }
+  .pass-box .srow .inp.cc { flex:0 0 104px; } /* 국가번호: 회원가입과 같이 +82 고정 칸 (2026-12-15) */
+  @media (max-width:640px) { .pass-box .srow .inp.cc { flex-basis:84px; } }
   .pass-box .srow .btn.done { border-color:var(--gray-300); color:var(--gray-500); background:var(--gray-50); cursor:default; }
   .pass-box .cwrap { position:relative; flex:1 1 auto; min-width:0; display:flex; }
   .pass-box .cwrap .timer { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--red-600); }
@@ -364,7 +366,7 @@
   $('#phBtn').addEventListener('click', function () {
     var m = document.createElement('div'); m.className = 'op-confirm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'phT');
     m.innerHTML = '<div class="box pass-box"><h3 id="phT">휴대폰 번호 변경</h3>' +
-      '<div class="gfield"><label for="pPh">새 휴대폰 번호</label><div class="srow"><input class="inp" id="pPh" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"><button type="button" class="btn line" id="pSend">인증번호 받기</button></div></div>' +
+      '<div class="gfield"><label for="pPh">새 휴대폰 번호</label><div class="srow"><select class="inp cc" aria-label="국가번호" disabled><option value="+82">+82</option></select><input class="inp" id="pPh" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"><button type="button" class="btn line" id="pSend">인증번호 받기</button></div></div>' +
       '<div class="gfield" id="pCodeF" hidden><label for="pCode">인증번호</label><div class="srow"><div class="cwrap"><input class="inp" id="pCode" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리" autocomplete="one-time-code"><span class="timer" id="pTimer">03:00</span></div><button type="button" class="btn line" id="pOk">확인</button></div></div>' +
       '<div class="btns"><button type="button" class="no">취소</button><button type="button" class="yes go">변경</button></div></div>';
     document.body.appendChild(m);
