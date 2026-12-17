@@ -116,7 +116,8 @@
     <section class="card svc-ed" id="svc">
       <div class="card-head"><h3>2. 분석 서비스 정보<span class="cnt" data-cnt></span></h3><button type="button" class="tbtn xs fold-all" data-fold-all hidden></button></div>
       <div id="svcEdit">
-        <div class="op-ibox"><p class="t">등록한 서비스는 견적 확인과 OmicsPharm 컨설턴트의 프로젝트 매칭에 활용됩니다.</p>
+        <div class="op-ibox simple" id="svcLock" hidden><p class="t"><span>인증 검토 중에는 분석 서비스 정보를 수정할 수 없습니다. 검토가 끝나면 다시 수정할 수 있습니다.</span></p></div>
+        <div class="op-ibox" id="svcGuide"><p class="t">등록한 서비스는 견적 확인과 OmicsPharm 컨설턴트의 프로젝트 매칭에 활용됩니다.</p>
           <ul><li>서비스를 고르면 그 서비스에서 지원하는 항목을 체크할 수 있습니다.</li>
             <li>같은 서비스라도 함께 제공할 수 없는 조건이 있으면(예: 혈장은 비표적만, 조직은 표적만) [복사]로 하나 더 만들어 수행 조건을 나눠 주세요.</li></ul></div><!-- 분석 서비스 정보 화면과 같은 인포박스 (2026-12-11, 피그마와 같게) -->
         <form novalidate onsubmit="return false">
@@ -177,6 +178,7 @@
     ['#ceo', '#bizno', '#addr', '#addr2'].forEach(function (k) { $(k).disabled = v || rv; });
     document.querySelector('.addr .btn').disabled = v || rv; // 인증 후: 검색 버튼은 보이되 비활성 (내 정보 관리와 같음)
     $('#submitRow').hidden = v || rv; // 인증 후·검토 중에는 수정 불가라 [제출하기]도 숨김
+    $('#svcLock').hidden = !rv; $('#svcGuide').hidden = rv; // 검토 중: 분석 서비스 안내 인포박스가 잠금 안내로 바뀜 (Figma 3042:20715 → 3080:33584)
     if (typeof SE !== 'undefined' && SE) SE.lock(rv);
     n.classList.toggle('none', !bizDoc);
     var dd = $('#docDel');
