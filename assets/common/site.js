@@ -452,10 +452,7 @@
                   var on = OP.partnerVerified() === !!v[0];
                   return '<button type="button" data-op-verify="' + v[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v[1] + '</button>';
                 }).join('') + '</div>' : '') +
-                (s.role === 'partner' ? '<p class="sub">분석 서비스 정보 (데모)</p><div>' + [[1, '입력'], [0, '미입력']].map(function (v) {
-                  var on = !!((OP.account(s.email) || {}).services || []).length === !!v[0];
-                  return '<button type="button" data-op-svc="' + v[0] + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + v[1] + '</button>';
-                }).join('') + '</div>' : '') + '</div>' +
+                '</div>' +
             '</div>' +
           '</div>' +
           BURGER +
@@ -592,13 +589,6 @@
       if (g === 'deny') { e.preventDefault(); OP.toast(OP.CLIENT_ONLY_MSG); return; }
     }
     if (e.target.closest('[data-op-logout]')) { OP.logout(); location.href = 'index.html'; return; }
-    // 데모: 분석 서비스 정보 입력/미입력 전환 (미입력으로 바꿀 때 기존 값은 svcBak에 보관했다가 되돌림)
-    var sf = e.target.closest('[data-op-svc]');
-    if (sf) {
-      var son = sf.getAttribute('data-op-svc') === '1', ss = OP.session(), sa = OP.account(ss.email) || {}, has = !!(sa.services || []).length;
-      if (son !== has) { OP.saveAccount(ss.email, son ? { services: sa.svcBak && sa.svcBak.length ? sa.svcBak : SEED_SVC } : { svcBak: sa.services, services: [] }); location.reload(); }
-      return;
-    }
     var vf = e.target.closest('[data-op-verify]');
     if (vf) {
       var on = vf.getAttribute('data-op-verify') === '1', ss = OP.session();
