@@ -1,6 +1,6 @@
 /* 분석 서비스 정보 입력 (서비스 카드 목록). 2026-12-09 마이페이지 [분석 서비스 정보]에서 떼어 냄:
    인증 전에는 [파트너 인증] 화면에서, 인증 후에는 [분석 서비스 정보] 화면에서 같은 입력을 쓴다.
-   OP.svcEditor(root, { email }) : root 안의 [data-items] [data-add] [data-fold-all] [data-cnt] [data-ask]를 쓴다.
+   OP.svcEditor(root, { email }) : root 안의 [data-items] [data-add] [data-fold-all] [data-cnt]를 쓴다.
    서비스를 고르면 R&D 사례작성 v5 공급자 입력 항목(svc-spec.js)이 펼쳐짐. 같은 서비스를 여러 번 등록 = 수행 조건 나누기
    데모: 저장은 이 브라우저 localStorage(op.accounts의 services)에만 된다 */
 (function () {
