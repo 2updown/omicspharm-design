@@ -11,7 +11,7 @@
 <script src="assets/common/consult.js?v=20261106b"></script>
 <script src="assets/common/mypage.js?v=20261211e"></script>
 <script src="assets/common/flow.js?v=20261217a"></script>
-<script src="assets/common/projects-data.js?v=20261030a"></script>
+<script src="assets/common/projects-data.js?v=20261217a"></script>
 <style>
   :root {
     --teal-50:#edfefa; --teal-500:#00bba6; --teal-600:#009788; --teal-700:#00786e; --teal-900:#004f4a;
@@ -597,7 +597,7 @@
     const meta = `<div class="meta"><span>모집기한</span><span class="date">${date}</span>${badge}</div>`;
     // 비공개 프로젝트: 인증 분석파트너·컨설턴트는 상세로 이동 (프로젝트 찾기와 같은 기준)
     // 그 외에는 hover + 클릭 시 미인증 분석파트너는 인증 안내 팝업, 클라이언트·비로그인은 안내 토스트
-    if (isPrivate && !OP.canSeePrivate()) return `<div class="pcard private" role="button" tabindex="0" data-priv aria-label="비공개 프로젝트">${top}${meta}</div>`;
+    if (isPrivate && !OP.canSeePrivate() && !OP_PROJECTS.isMine(OP_PROJECTS.DATA[id])) return `<div class="pcard private" role="button" tabindex="0" data-priv aria-label="비공개 프로젝트">${top}${meta}</div>`;
     return `<a class="pcard" href="omicspharm-project-detail-prot.html?id=${id}">${top}${meta}</a>`;
   }
   const projView = document.getElementById('projView');

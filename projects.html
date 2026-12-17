@@ -13,7 +13,7 @@
 <script src="assets/common/consult.js?v=20261106b"></script>
 <script src="assets/common/mypage.js?v=20261211e"></script>
 <script src="assets/common/flow.js?v=20261217a"></script>
-<script src="assets/common/projects-data.js?v=20261030a"></script>
+<script src="assets/common/projects-data.js?v=20261217a"></script>
 <style>
   :root {
     --teal-50:#edfefa; --teal-500:#00bba6; --teal-600:#009788; --teal-700:#00786e;
@@ -346,7 +346,7 @@
 
   // 비공개 프로젝트: 분석파트너·컨설턴트는 내용까지 보이고 자물쇠로 표시, 클라이언트·비로그인은 가려지고 열 수 없음
   var SEE_PRIV = OP.canSeePrivate(), QUOTE = OP.canQuote();
-  function masked(x) { return x.priv && !SEE_PRIV; }
+  function masked(x) { return x.priv && !SEE_PRIV && !OP_PROJECTS.isMine(x); } // 본인 의뢰는 열람 가능 (2026-12-17)
   var LOCK = '<img class="lock" src="assets/main/ic-lock-key.svg" alt="비공개" title="비공개 프로젝트">';
   // 분석파트너: 모집 중인 프로젝트에 견적서 작성 버튼 (마감이면 없음)
   // 미인증 분석파트너: 버튼은 잠긴 상태로 보이고, 누르면 인증 안내

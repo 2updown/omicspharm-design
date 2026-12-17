@@ -71,7 +71,9 @@
     if (s.role === 'partner') return OP.partnerVerified();
     return !!(x.rid && OP.my && OP.my.myProjects().some(function (p) { return p.id === x.rid; }));
   }
+  // 클라이언트 본인 의뢰인지 (2026-12-17): 본인 비공개 의뢰는 프로젝트 찾기·메인·상세에서도 열람 가능
+  function isMine(x) { var s = window.OP && OP.session && OP.session(); return !!(s && s.role === 'client' && x && x.rid && OP.my && OP.my.myProjects().some(function (p) { return p.id === x.rid; })); }
   // 프로젝트 번호 (상세 화면 표시 · 프로젝트 찾기 검색 공통). 의뢰가 승인돼 게시된 프로젝트는 마이페이지와 같은 번호(PRJ-연도-일련번호)를 그대로 씀
   function no(x) { return x.rid || 'PRJ-2026-' + String(x.id + 1).padStart(4, '0'); }
-  window.OP_PROJECTS = { canSeePrice: canSeePrice, no: no, CATS: CATS, DATA: DATA, date: d, url: function (x) { return 'omicspharm-project-detail-prot.html?id=' + x.id; } };
+  window.OP_PROJECTS = { canSeePrice: canSeePrice, isMine: isMine, no: no, CATS: CATS, DATA: DATA, date: d, url: function (x) { return 'omicspharm-project-detail-prot.html?id=' + x.id; } };
 })();
