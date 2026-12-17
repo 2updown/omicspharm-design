@@ -229,7 +229,7 @@
     var s = S[r.id] = { st: 'sent', ok: T0 - DAY * 9.5, reqAt: T0 - DAY * 9, due: '2026-10-02', memo: '', P: {}, sentAt: T0 - DAY * 4,
       CQ: [{ n: 1, at: T0 - DAY * 4, base: ME_PARTNER, quote: cq, why: '' }], sends: [{ at: T0 - DAY * 4, keys: [ME_PARTNER], cq: 1 }] };
     // 2026-10-30: 수정 요청 대신 컨설턴트가 직접 수정한 예시
-    s.P[ME_PARTNER] = { at: T0 - DAY * 9, status: 'sub', quote: q, subAt: T0 - DAY * 1, revN: 1, fwd: true,
+    s.P[ME_PARTNER] = { at: T0 - DAY * 9, status: 'sub', quote: q, subAt: T0 - DAY * 1, revN: 1, pSubAt: T0 - DAY * 6, pRevN: 0, fwd: true,
       ed: { at: T0 - DAY * 1, note: '클라이언트 요청으로 시료를 30개에서 36개로 늘려 단가와 소요 기간을 조정했습니다.' } };
     s.P['p-bio'] = { at: T0 - DAY * 9, status: 'sub', quote: genQuote(partner('p-bio'), r), subAt: T0 - DAY * 7 };
     return true;
@@ -238,7 +238,7 @@
   function revMig(S) {
     var ch = false;
     Object.keys(S).forEach(function (id) { var P = S[id].P || {}; Object.keys(P).forEach(function (k) { var x = P[k]; if (x.status !== 'rev') return;
-      x.status = 'sub'; x.ed = { at: x.rev ? x.rev.at : Date.now(), note: id === 'PRJ-2026-0049' ? '클라이언트 요청으로 시료를 30개에서 36개로 늘려 단가와 소요 기간을 조정했습니다.' : '' }; x.subAt = x.ed.at;
+      x.status = 'sub'; x.ed = { at: x.rev ? x.rev.at : Date.now(), note: id === 'PRJ-2026-0049' ? '클라이언트 요청으로 시료를 30개에서 36개로 늘려 단가와 소요 기간을 조정했습니다.' : '' }; if (x.pSubAt == null) { x.pSubAt = x.subAt; x.pRevN = Math.max(0, (x.revN || 1) - 1); } x.subAt = x.ed.at;
       if (id === 'PRJ-2026-0049') x.fwd = true; delete x.rev; ch = true; }); });
     return ch;
   }
@@ -429,11 +429,11 @@
     },
     // 컨설턴트가 파트너 견적을 직접 수정 (2026-10-30): 새 차수로 저장, 상태는 제출 완료 그대로, 파트너에게 알림
     editQ: function (id, k, quote, note) {
-      return put(id, function (s) { var x = s.P[k]; x.quote = quote; x.revN = (x.revN || 0) + 1; x.subAt = Date.now(); x.status = 'sub'; x.ed = { at: Date.now(), note: note || '' }; });
+      return put(id, function (s) { var x = s.P[k], t = Date.now(); if (x.pSubAt == null) { x.pSubAt = x.subAt; x.pRevN = x.revN || 0; } x.quote = quote; x.revN = (x.revN || 0) + 1; x.subAt = t; x.status = 'sub'; x.ed = { at: t, note: note || '' }; }); // pSubAt·pRevN = 파트너가 마지막으로 제출한 시각·차수 (컨설턴트 알림은 이 기준, 2026-12-17)
     },
     // 파트너 저장·제출·거절
     partnerSave: function (id, k, quote, submit) {
-      return put(id, function (s) { var x = s.P[k]; if (!x) return; x.quote = quote; if (submit) { x.status = 'sub'; x.subAt = Date.now(); } else { if (x.status === 'req') x.status = 'draft'; if (x.status === 'draft') x.savedAt = Date.now(); } }); // 임시저장 시각 (목록 카드에 표시, 2026-11-02)
+      return put(id, function (s) { var x = s.P[k]; if (!x) return; x.quote = quote; if (submit) { x.status = 'sub'; x.subAt = Date.now(); x.pSubAt = x.pRevN = null; } else { if (x.status === 'req') x.status = 'draft'; if (x.status === 'draft') x.savedAt = Date.now(); } }); // 임시저장 시각 (목록 카드에 표시, 2026-11-02)
     },
     // 임시저장 삭제: 요청받은 견적은 '작성 대기'로, 직접 신청한 견적은 신청 자체를 지움
     discard: function (id, k) { return put(id, function (s) { var x = s.P[k]; if (!x || x.status !== 'draft') return; if (x.self) delete s.P[k]; else { x.status = 'req'; delete x.quote; } }); },
@@ -533,7 +533,8 @@
         L.push({ id: 'f-new-' + r.id, k: '의뢰접수', cat: 'project', at: r.at, t: cl + '의 ' + nm + ' 의뢰서가 접수되었습니다. 확인 후 승인 처리해 주세요.', href: href });
         Object.keys(s.P).forEach(function (k) {
           var x = s.P[k], o = partner(k).org;
-          if (x.subAt && x.quote) L.push({ id: 'f-sub-' + r.id + k + (x.revN || 0), k: '견적등록', cat: 'project', at: x.subAt, t: o + '의 ' + qname(x) + '가 등록되었습니다.', sub: '프로젝트명: ' + nm + ' · 견적금액: ' + won(total(x.quote).final), href: href });
+          var sa = x.pSubAt != null ? x.pSubAt : x.subAt, sn = x.pSubAt != null ? x.pRevN : (x.revN || 0); // 컨설턴트가 직접 고친 차수는 '등록' 알림을 만들지 않음 (2026-12-17)
+          if (sa && x.quote) L.push({ id: 'f-sub-' + r.id + k + sn, k: '견적등록', cat: 'project', at: sa, t: o + '의 ' + (sn + 1) + '차 견적서가 등록되었습니다.', sub: '프로젝트명: ' + nm + ' · 견적금액: ' + won(total(x.quote).final), href: href });
           if (x.dec) L.push({ id: 'f-dec-' + r.id + k, k: '견적거절', cat: 'project', at: x.dec.at, t: josa(o, '이', '가') + ' ' + nm + ' 견적 요청을 거절했습니다.', sub: x.dec.why, href: href });
         });
         if (r.updatedAt) L.push({ id: 'f-ed-' + r.id + r.updatedAt, k: '의뢰수정', cat: 'project', at: r.updatedAt, t: cl + '의 ' + nm + ' 의뢰서가 수정되었습니다. 변경 내용을 확인해주세요.', href: href });
