@@ -354,9 +354,9 @@
   .fdocs .fname { display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:340px; font-size:14px; line-height:20px; color:var(--gray-700); }
   .fdocs .fname img { flex:none; width:18px; height:18px; opacity:.7; }
   .fdocs .fname span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  /* 사업자등록증 상태 = DS badge_basic: 확인 전·재제출 tertiary orange / 확인 완료 fill teal / 미제출·재제출 요청 tertiary red */
+  /* 사업자등록증 상태 = DS badge_basic: 확인 전·재제출 tertiary orange / 확인 완료 tertiary blue (2026-12-17, 인증 완료와 같게) / 미제출·재제출 요청 tertiary red */
   .fdocs .chip { flex:none; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:500; line-height:18px; letter-spacing:-.12px; background:#ffecd2; color:#fd4900; }
-  .fdocs .chip.ok { background:#009788; color:#fff; }
+  .fdocs .chip.ok { background:#d7ebff; color:#0065f4; }
   .fdocs .chip.none { background:#ffe1e1; color:#f00011; }
   .fdocs .fbtns { display:flex; align-items:center; gap:8px; margin-left:auto; }
   /* 버튼 위계 (2026-10-27): 보기 = 텍스트 버튼(DS button_text) · 재제출 요청 = outline · 확인 완료 = primary */
@@ -1204,7 +1204,7 @@
     return '<div class="cq"><div class="cq-h"><h4>클라이언트에게 보낸 견적</h4>' + (edit && s.st !== 'matched' ? '<span class="cq-acts"><button type="button" class="btn" data-rev="' + esc(L[L.length - 1].base) + '">파트너 견적 수정하기</button><button type="button" class="btn primary" id="cqRe">수정 견적 보내기</button></span>' : '') + '</div>' +
       L.slice().reverse().map(function (v, ri) {
         var t = F.total(v.quote), last = ri === 0;
-        return '<div class="cq-r' + (last ? ' cur' : '') + '"><b>' + v.n + '차</b>' + (last ? (s.pick ? '<span class="badge ok">최종 확인</span>' : '<span class="badge wait">확인 대기</span>') : '') +
+        return '<div class="cq-r' + (last ? ' cur' : '') + '"><b>' + v.n + '차</b>' + (last ? (s.pick ? '<span class="badge ok">최종 확인</span>' : '<span class="badge state">확인 대기</span>') : '') +
           '<span class="amt">' + F.money(t.final, v.quote.cur) + (t.vat ? '<small>VAT 포함</small>' : '') + '</span>' +
           '<span class="meta">기준 ' + esc(F.partner(v.base).org) + ' ' + F.money(pq(v)) + (v.legacy ? '<i class="dv" aria-hidden="true"></i>예전 방식(파트너 견적 그대로 전달)' : '') + '<i class="dv" aria-hidden="true"></i>' + F.ymd(v.at) + '</span>' +
           '<button type="button" class="btn" data-cqdoc="' + (v.n - 1) + '">견적서 보기</button>' +

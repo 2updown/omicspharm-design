@@ -780,7 +780,7 @@
     var row = function (v, i) {
       var q = v.q, t = F.total(q), last = i === n - 1, prev = i && (V[i - 1].q.cur || 'KRW') === (q.cur || 'KRW') ? F.total(V[i - 1].q).final : 0, D = i ? qdiff(V[i - 1].q, q) : [];
       return '<details class="qv' + (last ? ' cur' : '') + '"' + (last ? ' open' : '') + '><summary>' +
-          '<b>' + (i + 1) + '차 견적</b>' + (last ? (FS.pick ? '<span class="badge ok">최종 확인</span>' : '<span class="badge wait">최신</span>') : '') +
+          '<b>' + (i + 1) + '차 견적</b>' + (last ? (FS.pick ? '<span class="badge ok">최종 확인</span>' : '<span class="badge wait">확인 대기</span>') : '') +
           '<em class="amt">' + F.money(t.final, q.cur) + '</em><span class="dt">' + ymd(v.at) + '</span><img src="assets/find/ic-chevron-down.svg" alt="">' +
         '</summary><div class="qv-in">' +
           // 견적서 펼침 (2026-10-29): 결과보고서와 같은 초록 머리 박스 + 금액 한 줄 + 조건 표 + 변경 내용 박스
