@@ -388,7 +388,7 @@
 
   // 광고성 정보 수신 (2026-12-11, 이름 변경 2026-12-22): 체크는 화면에서만 바뀌고 기본 정보 [저장하기]로 반영. 저장할 때 바뀌었으면 처리 일자와 결과를 안내 (정보통신망법)
   var ymd = function (t) { var d = new Date(t), p = function (x) { return ('0' + x).slice(-2); }; return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
-  var CH = { email: '이메일', sms: 'SMS/카카오톡' }, NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // sms = 문자·카카오톡 묶음 (2026-12-15)
+  var NONE = { email: false, sms: false }, ALL = { email: true, sms: true }; // sms = 문자·카카오톡 묶음 (2026-12-15)
   var chOf = function () { var a = OP.account(email) || {}; return a.mkt ? (a.mktCh || ALL) : NONE; };
   var mktUI = function () { var c = {}; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { c[i.dataset.ch] = i.checked; }); return { on: $('#mkt').checked && (c.email || c.sms), ch: c }; };
   function syncMkt() { var on = $('#mkt').checked; [].forEach.call(document.querySelectorAll('#mktCh input'), function (i) { i.disabled = !on; if (!on) i.checked = false; }); }
@@ -401,8 +401,7 @@
     var a = OP.account(email) || {}, u = mktUI(), old = chOf();
     var same = !!a.mkt === !!u.on && (!u.on || (old.email === !!u.ch.email && old.sms === !!u.ch.sms)); if (same) return '';
     var at = Date.now(); OP.saveAccount(email, { mkt: !!u.on, mktCh: u.on ? { email: !!u.ch.email, sms: !!u.ch.sms } : NONE, mktAt: at });
-    var list = Object.keys(CH).filter(function (k) { return u.ch[k]; }).map(function (k) { return CH[k]; }).join(', ');
-    return ymd(at) + (u.on ? ' 오믹스팜(주식회사 셀키에이아이) 광고성 정보 수신 동의(' + list + ')가 처리되었습니다.' : ' 오믹스팜(주식회사 셀키에이아이) 광고성 정보 수신 동의 철회가 처리되었습니다.');
+    return '오믹스팜 광고성 정보 수신 동의' + (u.on ? '가' : ' 철회가') + ' 처리되었습니다. (' + ymd(at) + ')'; // 전송자, 동의·철회 사실, 처리 결과, 날짜 (2026-12-22)
   }
 
   // 사업자등록증 (클라이언트, 프로젝트 등록·계약에 사용)
@@ -482,7 +481,7 @@
     OP.saveOrg(data.org, data.dept);
     var mk = saveMkt(); showMkt();
     refresh(); vrole(); rule();
-    OP.toast('회원 정보가 저장되었습니다.' + (mk ? ' ' + mk : ''));
+    OP.toast(mk || '회원 정보가 저장되었습니다.'); // 광고 수신을 바꿨으면 처리 결과, 아니면 저장 안내
   });
   // 기관 정보 (클라이언트): 확인 완료 후에는 저장 버튼이 숨겨짐
   $('#fOrg').addEventListener('submit', function (e) {
