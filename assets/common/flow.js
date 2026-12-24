@@ -560,7 +560,7 @@
         if (s.cancel) L.push({ id: 'f-cancel-' + r.id, k: '의뢰취소', cat: 'project', at: s.cancel.at, t: nm + ' 프로젝트가 삭제되어 견적 요청이 종료되었습니다.', href: 'mypage-quote.html' });
         if (!x.self) L.push({ id: 'f-req-' + r.id, k: '견적제안', cat: 'project', at: x.at, t: nm + ' 프로젝트 검토 후 견적서를 작성해주세요.', sub: '모집기한: ~' + (s.due ? s.due.replace(/-/g, '.') : '-'), href: qh });
         if (s.dueChg && /^(req|draft)$/.test(x.status) && !s.cancel) L.push({ id: 'f-due-' + r.id + s.dueChg, k: '모집기한변경', cat: 'project', at: s.dueChg, t: nm + ' 프로젝트의 모집기한이 ' + s.due.replace(/-/g, '.') + '까지로 변경되었습니다.', href: qh });
-        if (x.ed) L.push({ id: 'f-ed-' + r.id + x.revN, k: '견적수정', cat: 'project', at: x.ed.at, t: 'OmicsPharm이 ' + nm + ' 프로젝트 견적서를 수정했습니다.', sub: x.ed.note || '수정된 견적서를 확인해주세요.', href: qh });
+        /* 컨설턴트가 분석파트너 견적서를 고쳐도 알림 없음: 수정 전에 전화·메일로 협의 (2026-12-24). 견적서 화면의 수정 안내는 유지 */
         // 선정 알림만 (2026-10-21: 미선정 알림은 보내지 않음)
         if (s.st === 'matched' && x.status === 'sub' && s.pick === ses.email) L.push({ id: 'f-win-' + r.id, k: '견적확정', cat: 'project', at: s.pickAt, t: nm + '의 견적이 최종 선정되었습니다.', sub: '견적서명: ' + qname(x) + ' · 견적금액: ' + won(total(x.quote).final), href: 'mypage-project.html?id=' + encodeURIComponent(r.id) });
       } else if (role === 'client' && (!r.demo || (r.owner || 'client@omicspharm.test') === ses.email)) {

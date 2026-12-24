@@ -18,7 +18,7 @@
 <script src="assets/common/consult.js?v=20261106b"></script>
 <script src="assets/common/mypage.js?v=20261211e"></script>
 <script src="assets/common/svc-spec.js?v=20261211a"></script>
-<script src="assets/common/flow.js?v=20261217b"></script>
+<script src="assets/common/flow.js?v=20261224a"></script>
 <style>
   /* 목록 */
   .meta { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:14px; line-height:20px; }
@@ -1188,7 +1188,7 @@
       // 게시·마감 정보 + 안내 = DS infobox (Figma 1153:52097). 안내가 있으면 default(제목 + 목록), 없으면 simple(한 줄) (2026-10-28)
       (function () { var hint = edit && subs.length && !F.cqList(s).length;
         return '<div class="op-ibox reqinfo' + (hint ? '' : ' simple') + '"><p class="t"><span class="rq"><span><b>게시</b> ' + F.ymd(s.ok || r.at) + '</span><span><b>모집기한</b> ' + (r.from ? dot(r.from) + ' ' : '') + '~ ' + dot(F.recTo(r)) + /* 2026-11-13 카드와 같게 전체 기간 */ (F.open(id) ? ' <button type="button" class="lnk" id="dueChg">변경</button>' : '') + '</span><span>직접 신청 ' + Object.keys(s.P).filter(function (k) { return s.P[k].self && !hid(s, k); }).length + '<i class="dv" aria-hidden="true"></i>견적제안 ' + Object.keys(s.P).filter(function (k) { return !s.P[k].self; }).length + '</span></span></p>' +
-          (hint ? '<ul><li>클라이언트에게 보낼 견적 1건을 선정하고 [1차 견적서 작성]을 누르세요.</li><li>단가, 수수료, 할인을 정해 ㈜셀키에이아이 명의로 보냅니다. 클라이언트에게는 분석파트너 이름이 보이지 않습니다.</li><li>파트너 견적을 고쳐야 하면 견적을 선택하고 [파트너 견적 수정하기]를 누르세요. 저장하면 분석파트너에게 알림이 갑니다.</li></ul>' : '') + '</div>'; })() +
+          (hint ? '<ul><li>클라이언트에게 보낼 견적 1건을 선정하고 [1차 견적서 작성]을 누르세요.</li><li>단가, 수수료, 할인을 정해 ㈜셀키에이아이 명의로 보냅니다. 클라이언트에게는 분석파트너 이름이 보이지 않습니다.</li><li>파트너 견적을 고쳐야 하면 견적을 선택하고 [파트너 견적 수정하기]를 누르세요.</li></ul>' : '') + '</div>'; })() +
       (keys.length ? '<div class="qt"><div class="h"><span></span><span>분석파트너</span><span>상태</span><span>최종 견적' + (subs.some(function (k) { return (s.P[k].quote.cur || 'KRW') !== 'KRW'; }) ? ' (원화 VAT 포함)' : ' (VAT 포함)') + '</span><span>소요</span><span>일자</span><span>견적서 보기</span></div>' + rows + '</div>' +
         (edit && subs.length && !F.cqList(s).length ? '<div class="qbar"><span class="sel" id="qSel"></span><button type="button" class="btn" id="qRev" disabled>파트너 견적 수정하기</button>' + (!F.cqList(s).length ? '<button type="button" class="btn primary" id="qMk" disabled>1차 견적서 작성</button>' : '') + '</div>' : '')
         : '<div class="qempty">아직 견적을 작성 중인 분석파트너가 없습니다.<br>[AI 분석파트너 매칭]이나 [견적 제안 보내기]로 인증 분석파트너에게 견적을 요청할 수 있습니다.</div>') +
@@ -1229,7 +1229,7 @@
     var m = document.createElement('div');
     m.className = 'op-confirm qmail cqm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', pm ? F.partner(base).org + ' 견적서 수정' : n + '차 견적서');
     m.innerHTML = '<div class="box"><button type="button" class="qm-x" aria-label="닫기">×</button>' +
-      (pm ? '<h3>' + esc(F.partner(base).org) + ' 견적서 수정</h3><p class="cqm-lead">분석파트너와 협의한 내용을 반영합니다. 저장하면 분석파트너에게 알림이 갑니다.</p>'
+      (pm ? '<h3>' + esc(F.partner(base).org) + ' 견적서 수정</h3><p class="cqm-lead">분석파트너와 협의한 내용을 반영합니다.</p>'
         : '<h3>' + n + '차 견적서 <small>㈜셀키에이아이 명의</small></h3>' +
       '<p class="cqm-lead">기준 견적: ' + esc(F.partner(base).org) + ' (소요 기간 ' + esc(pq.weeks || '-') + '주)</p>') + // 클라이언트 제목·긴 설명 뺌, 모든 칸 수정 가능 (2026-10-30)
       '<h4 class="cqm-h">제안가 <span>(' + ({ KRW: '원화, 공급가 VAT 별도', USD: '달러', JPY: '엔화' })[cur] + ')</span></h4>' +
@@ -1299,7 +1299,7 @@
       if (t.closest('#cqSend')) {
         var q = build(), why = prev || pm ? m.querySelector('#cqWhy').value.trim() : '';
         if (pm) {
-          F.ask({ title: '견적서 수정을 저장할까요?', desc: F.partner(base).org + ' 견적이 ' + F.money(F.total(q).final, cur) + '(VAT 포함)로 바뀌고 분석파트너에게 알림이 갑니다.', label: false, yes: '저장' }, function () {
+          F.ask({ title: '견적서 수정을 저장할까요?', desc: F.partner(base).org + ' 견적이 ' + F.money(F.total(q).final, cur) + '(VAT 포함)로 바뀝니다.', label: false, yes: '저장' }, function () {
             F.editQ(id, base, Object.assign({}, pq, q), why); close(); OP.toast('분석파트너 견적서를 수정했습니다.'); render();
           });
           return;
