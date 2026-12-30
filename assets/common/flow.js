@@ -262,7 +262,7 @@
     if (!a.raw) { a.raw = [{ at: T0 - DAY * 1, kind: 'ai', gen: 'file', genAt: T0 - DAY * 0.98, files: ['Olink_NPX_Data.xlsx', 'Olink_QC_Summary.csv'], ai: '결과보고서_AI초안_2026-0040_v1.docx' }]; ch = true; }
     if (!b.raw) { var bf = ['WGS_변이분석_결과보고서_국문.pdf', 'WGS_Variant_Report_EN.pdf'];
       b.raw = [{ at: T0 - DAY * 23, kind: 'pdf', files: bf, labs: ['국문 리포트', '영문 리포트'], sent: T0 - DAY * 21, repN: 1 },
-        { at: T0 - DAY * 2, kind: 'ai', gen: 'srv', genAt: T0 - DAY * 1.98, files: ['WGS_CNV_Summary.xlsx', 'WGS_SV_List.csv'], ai: '결과보고서_AI초안_2026-0041_v2.docx', req: { at: T0 - DAY * 6, note: '클라이언트가 CNV, 구조 변이 분석 결과를 추가로 요청했습니다. 올려 주세요.' } }];
+        { at: T0 - DAY * 2, kind: 'ai', gen: 'srv', genAt: T0 - DAY * 1.98, files: ['WGS_CNV_Summary.xlsx', 'WGS_SV_List.csv'], ai: '결과보고서_AI초안_2026-0041_v2.docx' }];
       b.rep = [{ at: T0 - DAY * 21, files: bf.slice(), note: '' }]; ch = true; }
     if (!c.raw) { var cf = ['펩타이드매핑_결과보고서_국문.pdf', 'Peptide_Mapping_Report_EN.pdf'];
       c.raw = [{ at: T0 - DAY * 72, kind: 'pdf', files: cf, labs: ['국문 리포트', '영문 리포트'], sent: T0 - DAY * 70, repN: 1 }]; c.rep = [{ at: T0 - DAY * 70, files: cf.slice(), note: '' }];
@@ -543,8 +543,8 @@
         (s.raw || []).filter(function (x) { return x.by !== 'admin'; }).forEach(function (x, i) {
           // AI 보고서 생성 (2026-11-26): 초안이 다 만들어졌을 때 알림. 생성 중엔 알림 없음, 실패하면 실패 알림
           if (x.kind !== 'pdf' && x.gen === 'ing') return;
-          if (x.kind !== 'pdf' && (x.gen === 'file' || x.gen === 'srv')) { L.push({ id: 'f-genx-' + r.id + i + (x.genAt || 0), k: '초안생성실패', cat: 'project', at: x.genAt || x.at, t: nm + ' 프로젝트의 AI 보고서 초안을 생성하지 못했습니다. ' + (x.gen === 'file' ? '분석파트너에게 결과 재등록을 요청해주세요.' : '다시 생성해주세요.'), href: href }); return; }
-          L.push({ id: 'f-raw-' + r.id + i, k: '결과등록', cat: 'project', at: x.kind === 'pdf' ? x.at : x.genAt || x.at, t: josa(partner(s.pick).org, '이', '가') + ' ' + nm + ' 프로젝트의 ' + (i + 1) + '차 분석 결과를 등록했습니다. ' + (x.kind === 'pdf' ? '결과보고서를 확인해주세요.' : 'AI 보고서 초안을 검토해주세요.'), href: href }); });
+          if (x.kind !== 'pdf' && (x.gen === 'file' || x.gen === 'srv')) { L.push({ id: 'f-genx-' + r.id + i + (x.genAt || 0), k: '초안생성실패', cat: 'project', at: x.genAt || x.at, t: nm + ' 프로젝트의 AI 보고서 초안을 생성하지 못했습니다. ' + (x.gen === 'file' ? '파일을 확인한 뒤 다시 올려주세요.' : '다시 생성해주세요.'), href: href }); return; }
+          L.push({ id: 'f-raw-' + r.id + i, k: '결과등록', cat: 'project', at: x.kind === 'pdf' ? x.at : x.genAt || x.at, t: x.kind === 'pdf' ? josa(partner(s.pick).org, '이', '가') + ' ' + nm + ' 프로젝트의 ' + (i + 1) + '차 분석 결과를 등록했습니다. 결과보고서를 확인해주세요.' : nm + ' 프로젝트의 AI 보고서 초안이 생성되었습니다. 검토 후 클라이언트에게 전달해주세요.', href: href }); });
         if (s.cancel) L.push({ id: 'f-cancel-' + r.id, k: '의뢰취소', cat: 'project', at: s.cancel.at, t: s.cancel.by === 'admin' ? nm + ' 프로젝트를 삭제했습니다.' : cl + '의 ' + nm + ' 프로젝트가 삭제되었습니다.', sub: s.cancel.reason ? '사유: ' + s.cancel.reason : '', href: href });
         (s.cReq || []).forEach(function (q, i) { L.push({ id: 'f-creq-' + r.id + i, k: '보고서수정요청', cat: 'project', at: q.at, t: cl + '의 ' + nm + ' 결과보고서 수정 요청이 등록되었습니다.', sub: q.note, href: href }); });
         if (s.rate) L.push({ id: 'f-rate-' + r.id, k: '리뷰등록', cat: 'project', at: s.rate.at, t: cl + '의 ' + nm + ' 프로젝트에 만족도 평가(별점 ' + s.rate.star + '점)가 등록되었습니다.', href: href });
@@ -800,7 +800,8 @@
   };
 
   // ── 결과보고서 + 보고서 에이전트 (1단계: 컨설턴트 내부용) ──
-  // 분석파트너: 완성 보고서 PDF를 올림 (기본, 기존 방식). 따로 [AI 보고서 생성]으로 xlsx, csv, txt를 올리면 AI 초안 (2026-10-29 미팅)
+  // 2026-12-30: AI 보고서 생성은 컨설턴트만 (분석파트너는 완성 보고서만 올림). 보고서 파일은 국문·영문 칸마다, 컨설턴트 최종 보고서도 여러 개
+  // (이전) 분석파트너: 완성 보고서 PDF를 올림 (기본, 기존 방식). 따로 [AI 보고서 생성]으로 xlsx, csv, txt를 올리면 AI 초안 (2026-10-29 미팅)
   // 컨설턴트: PDF는 확인 후 전달. AI 보고서 생성으로 올라온 결과는 AI 보고서 초안(워드)이 자동 생성 → 초안 내려받아 검토·수정 → 수정본 업로드(선택) → PDF 등록 → 클라이언트에 전달 (= s.rep, 클라이언트 결과보고서 차수)
   // 클라이언트: 전달된 PDF만 봄 (mypage-project.html 결과보고서). 최종 확인 = 프로젝트 완료
   // kind: 'pdf' = 완성 보고서 PDF (기존 방식, AI 없음) / 'ai' = AI 보고서 생성 (xlsx, csv, txt → AI 초안). 예전 데이터는 'ai'로 봄 (2026-10-29 미팅)
@@ -820,7 +821,7 @@
   F.cReqOpen = function (s) { var q = (s.cReq || []).slice(-1)[0], r = (s.rep || []).slice(-1)[0]; return q && !s.fin && (!r || q.at > r.at) ? q : null; };
   F.repAsk = function (id, note) { return put(id, function (s) { s.reReq = { at: Date.now(), note: note }; }); };
   F.repSet = function (id, i, k, v) { return put(id, function (s) { s.raw[i][k] = v; }); };
-  F.repSend = function (id, i, note) { return put(id, function (s) { var x = s.raw[i]; s.rep = (s.rep || []).concat([{ at: Date.now(), files: x.kind === 'pdf' ? x.files.slice() : [x.pdf].concat(x.extra || []), note: note || '' }]); x.sent = Date.now(); x.repN = s.rep.length; }); };
+  F.repSend = function (id, i, note) { return put(id, function (s) { var x = s.raw[i]; s.rep = (s.rep || []).concat([{ at: Date.now(), files: x.kind === 'pdf' ? x.files.slice() : finL(x).concat(x.extra || []), note: note || '' }]); x.sent = Date.now(); x.repN = s.rep.length; }); };
   // 분석파트너별 만족도 (컨설턴트만 봄): 완료 프로젝트의 클라이언트 별점 평균. 예시 파트너는 이전 실적(DEMO_RATE)을 함께 반영
   var DEMO_RATE = { 'p-bio': [4.6, 9], 'p-omx': [4.3, 6], 'p-gen': [4.8, 12], 'p-met': [4.1, 7], 'p-adc': [4.5, 4], 'p-mlt': [4.7, 10], 'partner@omicspharm.test': [4.4, 5] };
   F.partnerRating = function (k) {
@@ -830,13 +831,22 @@
     return { avg: n ? sum / n : 0, n: n, list: L };
   };
   // 분석파트너 결과 등록 (2026-10-29, 기존 사이트 방식): n차 결과보고서 칸에 국문·영문 리포트를 하나씩 올리고 [저장]
-  var RP_PDF = {}; // PDF 등록 표: { ko: 국문 리포트, en: 영문 리포트 } 파일 이름, 프로젝트별 (2026-10-29)
+  var RP_PDF = {}; // 보고서 등록 표: { ko: [국문 리포트], en: [영문 리포트], ex: [추가 파일] } 파일 이름, 프로젝트별
   var RP_MAX = 100, RP_ERR = {}; // AI 보고서 생성 파일 개수 제한, 넘으면 칸 아래 오류 문구. 5 → 30 → 100 (설정값, 2026-11-26)
   var RP_EXT = /\.(xlsx|xls|csv|tsv|txt|pdf|doc|docx|pptx|zip)$/i, RP_ACC = '.xlsx,.xls,.csv,.tsv,.txt,.pdf,.doc,.docx,.pptx,.zip'; // 허용 형식 10가지 (2026-11-26). 안내 문구에는 대표 형식만 + 등
   var RP_FILES = {}; // 고른 파일 이름 (등록 전), 프로젝트별. 형식 제한 없이 여러 개 (보고서 에이전트가 raw 데이터로도 초안을 만듦, 2026-10-29)
-  var pdfL = function (id) { var o = RP_PDF[id] || {}; return [o.ko, o.en].filter(Boolean).concat(o.ex || []); };
-  var pdfLab = function (id) { var o = RP_PDF[id] || {}; return [o.ko && '국문 리포트', o.en && '영문 리포트'].filter(Boolean).concat((o.ex || []).map(function () { return '추가 파일'; })); };
-  var GEN = { ing: 'AI가 보고서 초안을 생성하고 있습니다. 완료되면 알림으로 알려드립니다.', file: '등록된 파일로 보고서 초안을 만들 수 없습니다. 분석파트너에게 결과 재등록을 요청해 주세요.', srv: '일시적인 오류로 보고서 초안을 생성하지 못했습니다. 다시 생성해 주세요.' };
+  var pdfL = function (id) { var o = RP_PDF[id] || {}; return (o.ko || []).concat(o.en || [], o.ex || []); };
+  var pdfLab = function (id) { var o = RP_PDF[id] || {}; var L = function (a, n) { return (a || []).map(function () { return n; }); }; return L(o.ko, '국문 리포트').concat(L(o.en, '영문 리포트'), L(o.ex, '추가 파일')); };
+  var finL = function (x) { return x.pdf ? [].concat(x.pdf) : []; }; // 컨설턴트 최종 보고서 (여러 개, 예전 기록은 이름 하나)
+  var RP_DOC = /\.(pdf|docx)$/i, names = function (t) { var n = [].map.call(t.files, function (f) { return f.name; }); t.value = ''; return n; };
+  var addU = function (a, n) { return (a || []).concat(n.filter(function (v, i) { return (a || []).indexOf(v) < 0 && n.indexOf(v) === i; })); }; // 같은 이름은 한 번만
+  var GEN = { ing: 'AI가 보고서 초안을 생성하고 있습니다. 완료되면 알림으로 알려드립니다.', file: '올린 파일로 보고서 초안을 만들 수 없습니다. 파일을 확인한 뒤 다시 올려 주세요.', srv: '일시적인 오류로 보고서 초안을 생성하지 못했습니다. 다시 생성해 주세요.' };
+  // AI 보고서 생성 카드 (컨설턴트 전용, 2026-12-30: 분석파트너 화면에서 옮김)
+  var aiCard = function (id) { var fl = RP_FILES[id] || [];
+    return '<div class="rp-aientry"><span class="ai-lb"><i class="ai-ic" aria-hidden="true"></i><span>AI 보고서 생성</span></span><p>엑셀(xlsx), CSV(csv), 텍스트(txt), PDF 등 분석 데이터 파일을 올리면 AI가 보고서 초안(워드)을 만듭니다.<br>초안을 검토하고 최종 보고서를 등록해 클라이언트에게 전달해 주세요.</p>' +
+          '<div class="rp-ai-up"><div class="row"><label class="btn up">파일 선택<input type="file" multiple hidden data-rp-pick accept="' + RP_ACC + '"></label>' + (fl.length ? '<span class="rp-cnt">선택한 파일 <b>' + fl.length + '</b>개<i class="dv" aria-hidden="true"></i>최대 ' + RP_MAX + '개</span>' : '<span class="rp-none">선택된 파일 없음</span>') + '</div>' + (RP_ERR[id] ? '<p class="rp-err">' + (RP_ERR[id] === 'ext' ? '올릴 수 없는 파일 형식입니다. 분석 데이터 파일을 올려 주세요.' : '파일은 최대 ' + RP_MAX + '개까지 올릴 수 있습니다.') + '</p>' : '') + (fl.length ? '<ul class="rp-stage">' + fl.map(function (n, j) { return '<li><img src="assets/auth/ic-paperclip.svg" alt=""><span>' + esc(n) + '</span><button type="button" class="op-fx" data-rp="rm" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></li>'; }).join('') + '</ul>' : '') + '</div>' +
+          (fl.length ? '<div class="rp-up-go"><button type="button" class="btn primary" data-rp="raw" data-k="ai">생성하기</button></div>' : '') + '</div>';
+  };
   F.repSec = function (id, role) {
     var s = state(id), raw = s.raw || [], rep = s.rep || [], adm = role === 'admin', fin = !!s.fin, ask = !fin && s.reReq;
     var pn = function (i) { return raw.slice(0, i + 1).filter(function (v) { return v.by !== 'admin'; }).length; }; // 분석파트너 결과 차수 (컨설턴트 직접 수정은 세지 않음)
@@ -847,24 +857,23 @@
     var h = '<section class="rp" data-rp-id="' + esc(id) + '"><div class="rp-h"><h3>결과보고서</h3>' + (adm && useAI ? '<span class="ai-lb"><i class="ai-ic" aria-hidden="true"></i><span>보고서 에이전트</span></span>' : '') + '</div>';
     if (!adm) {
       // 한 번 등록하면 업로드 버튼을 숨기고, 컨설턴트가 결과 재등록을 요청하면 다시 보임 (2026-10-28)
-      var mine = raw.filter(function (v) { return v.by !== 'admin'; }), canUp = !fin && (!mine.length || ask), fl = RP_FILES[id] || [];
+      // AI 보고서 생성 항목은 컨설턴트 것이라 분석파트너에게 안 보임 (2026-12-30). 컨설턴트가 만들기 시작하면 등록 칸을 닫고 준비 중 안내
+      var mine = raw.filter(function (v) { return v.by !== 'admin' && v.kind === 'pdf'; }), own = !mine.length && raw.length > 0, canUp = !fin && (own ? false : !mine.length || ask);
       // 등록 칸은 버튼 없이 바로 보임 (2026-10-29)
       // 등록 칸이 있으면 '결과보고서' 제목 줄은 빼고 칸 머리가 제목 역할. 차수 대신 처음 = 결과보고서, 다시 올리면 = 수정본 (2026-10-29)
+      if (own) return h.replace('<div class="rp-h"><h3>결과보고서</h3></div>', '') + '<div class="rp-form rp-done"><div class="rp-fh"><b>' + F.repName(Math.max(0, rep.length - 1)) + '</b><span>' + (rep.length ? '클라이언트 전달 완료' : 'OmicsPharm 검토 중') + '</span></div><div class="rp-fb"><div class="rp-guide">' + (rep.length ? 'OmicsPharm이 결과보고서를 클라이언트에게 전달했습니다.' : 'OmicsPharm이 결과보고서를 준비하고 있습니다.') + '</div></div></div></section>';
       if (canUp || mine.length) h = h.replace('<div class="rp-h"><h3>결과보고서</h3></div>', ''); // 제출 후에도 초록 박스가 제목 역할 (2026-10-29)
       if (canUp) h += '<div class="rp-form"><div class="rp-fh"><b>' + F.repName(rep.length) + '</b><span>보고서 등록</span></div><div class="rp-fb">' +
         (ask ? '<p class="rp-req"><em>재등록 요청 (' + ymd(s.reReq.at) + '):</em> ' + esc(s.reReq.note) + '</p>' : '') +
-        '<div class="rp-guide">분석이 완료된 최종 보고서를 PDF 또는 워드(DOCX) 파일로 업로드해주세요.' + (mine.length ? '<br>추가 자료는 \'추가 파일\'에 형식 상관없이 올려 주세요.' : '') + '<br>OmicsPharm이 확인한 뒤 클라이언트에게 전달합니다.</div>' +
+        '<div class="rp-guide">분석이 완료된 최종 보고서를 PDF 또는 워드(DOCX) 파일로 업로드해주세요. 여러 개 올릴 수 있습니다.' + (mine.length ? '<br>추가 자료는 \'추가 파일\'에 형식 상관없이 올려 주세요.' : '') + '<br>OmicsPharm이 확인한 뒤 클라이언트에게 전달합니다.</div>' +
         // PDF 등록: 국문, 영문 리포트 행마다 [파일 선택] (계약서 파일 행과 같은 표 형식, 2026-10-29)
-        '<div class="rp-tbl">' + [['ko', '국문 리포트'], ['en', '영문 리포트']].map(function (k) { var n = (RP_PDF[id] || {})[k[0]];
-          return '<div class="r"><b>' + k[1] + '</b><div><div class="row"><label class="btn up">파일 선택<input type="file" accept=".pdf,.docx" hidden data-rp-pdf="' + k[0] + '"></label><span class="fn' + (n ? ' on' : '') + '">' + esc(n || '선택된 파일 없음') + '</span>' + (n ? '<button type="button" class="rp-x op-fx" data-rp="rmpdf" data-k="' + k[0] + '" aria-label="' + esc(n) + ' 빼기"></button>' : '') + '</div></div></div>'; }).join('') +
+        '<div class="rp-tbl">' + [['ko', '국문 리포트'], ['en', '영문 리포트']].map(function (k) { var L = (RP_PDF[id] || {})[k[0]] || []; // 칸마다 여러 개 (2026-12-30)
+          return '<div class="r"><b>' + k[1] + '</b><div><div class="rp-exw"><div class="row"><label class="btn up">파일 선택<input type="file" multiple accept=".pdf,.docx" hidden data-rp-pdf="' + k[0] + '"></label>' + (L.length ? '' : '<span class="fn">선택된 파일 없음</span>') + '</div>' +
+            L.map(function (n, j) { return '<div class="row"><span class="fn on">' + esc(n) + '</span><button type="button" class="rp-x op-fx" data-rp="rmpdf" data-k="' + k[0] + '" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></div>'; }).join('') + '</div></div></div>'; }).join('') +
           // 2차부터: 추가 자료는 형식이 제각각이라 '추가 파일' 행 (형식 상관없이 여러 개, 2026-10-29)
           (mine.length ? '<div class="r"><b>추가 파일</b><div><div class="rp-exw"><div class="row"><label class="btn up">파일 선택<input type="file" multiple hidden data-rp-ex></label>' + ((RP_PDF[id] || {}).ex && RP_PDF[id].ex.length ? '' : '<span class="fn">형식 상관없이 여러 개</span>') + '</div>' +
             ((RP_PDF[id] || {}).ex || []).map(function (n, j) { return '<div class="row"><span class="fn on">' + esc(n) + '</span><button type="button" class="rp-x op-fx" data-rp="rmex" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></div>'; }).join('') + '</div></div></div>' : '') + '</div>' +
         '<div class="rp-up-go"><button type="button" class="btn primary" data-rp="raw"' + (pdfL(id).length ? '' : ' disabled') + '>제출하기</button></div></div></div>';
-      // AI 보고서 생성: PDF 등록과 따로, 이 카드에서 바로 올림 (라벨은 버튼 아님). 결과보고서 칸 위에 둠 (2026-10-29)
-      if (canUp) h = h.replace('<div class="rp-form">', function () { return '<div class="rp-aientry"><span class="ai-lb"><i class="ai-ic" aria-hidden="true"></i><span>AI 보고서 생성</span></span><p>완성된 보고서가 없다면 엑셀(xlsx), CSV(csv), 텍스트(txt), PDF 등 분석 데이터 파일을 올려 주세요.<br>AI가 결과보고서로 변환하고, OmicsPharm이 확인한 뒤 클라이언트에게 전달합니다.</p>' +
-          '<div class="rp-ai-up"><div class="row"><label class="btn up">파일 선택<input type="file" multiple hidden data-rp-pick accept="' + RP_ACC + '"></label>' + (fl.length ? '<span class="rp-cnt">선택한 파일 <b>' + fl.length + '</b>개<i class="dv" aria-hidden="true"></i>최대 ' + RP_MAX + '개</span>' : '<span class="rp-none">선택된 파일 없음</span>') + '</div>' + (RP_ERR[id] ? '<p class="rp-err">' + (RP_ERR[id] === 'ext' ? '올릴 수 없는 파일 형식입니다. 분석 데이터 파일을 올려 주세요.' : '파일은 최대 ' + RP_MAX + '개까지 올릴 수 있습니다.') + '</p>' : '') + (fl.length ? '<ul class="rp-stage">' + fl.map(function (n, j) { return '<li><img src="assets/auth/ic-paperclip.svg" alt=""><span>' + esc(n) + '</span><button type="button" class="op-fx" data-rp="rm" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></li>'; }).join('') + '</ul>' : '') + '</div>' +
-          (fl.length ? '<div class="rp-up-go"><button type="button" class="btn primary" data-rp="raw" data-k="ai">제출하기</button></div>' : '') + '</div><div class="rp-form">'; });
       // 이름은 클라이언트가 받는 차수 기준 (컨설턴트 직접 수정도 한 차수로 셈, 2026-10-29)
       var nm = function (x) { return F.repName(x.sent ? x.repN - 1 : rep.length); };
       // 제출 후 (2026-10-29): 등록 칸 자리에 같은 초록 박스로 제출한 내용 표시. AI 카드는 숨김 (재등록 요청 때 다시 보임)
@@ -874,24 +883,24 @@
         var fb = function (n) { return '<button type="button" class="rp-fl" data-rp="file" data-name="' + esc(n) + '" title="' + esc(n) + ' 내려받기"><img src="assets/auth/ic-paperclip.svg" alt="">' + esc(n) + '</button>'; };
         h += '<div class="rp-form rp-done"><div class="rp-fh"><b>' + nm(lx) + '</b><span>' + (lx.sent ? '클라이언트 전달 완료' : 'OmicsPharm 검토 중') + '</span></div><div class="rp-fb">' +
           (lx.req ? '<p class="rp-req"><em>재등록 요청 (' + ymd(lx.req.at) + '):</em> ' + esc(lx.req.note) + '</p>' : '') +
-          (lx.kind === 'pdf' ? '<div class="rp-tbl">' + lx.files.map(function (n, j) { return '<div class="r"><b>' + lab(n, j) + '</b><div><div class="row">' + fb(n) + '</div></div></div>'; }).join('') + '</div>'
-            : '<div class="rp-ai-done"><span class="ai-lb"><i class="ai-ic" aria-hidden="true"></i><span>AI 보고서 생성으로 제출</span></span>' + files(lx.files) + '</div>') +
+          ('<div class="rp-tbl">' + lx.files.reduce(function (g, n, j) { var l = lab(n, j), p = g[g.length - 1]; if (p && p[0] === l) p[1].push(n); else g.push([l, [n]]); return g; }, []).map(function (g) { return '<div class="r"><b>' + g[0] + '</b><div><div class="rp-exw">' + g[1].map(function (n) { return '<div class="row">' + fb(n) + '</div>'; }).join('') + '</div></div></div>'; }).join('') + '</div>') +
           '<p class="rp-subat">' + ymd(lx.at) + ' 제출' + (lx.sent ? '<i class="dv" aria-hidden="true"></i>' + ymd(lx.sent) + ' 클라이언트 전달' : '') + '</p></div></div>';
       }
       var past = canUp ? mine : mine.slice(0, -1);
       h += past.length ? past.map(function (x, i) {
-        return '<div class="rp-item"><div class="rp-ih"><b>' + nm(x) + '</b><em>' + ymd(x.at) + ' 등록' + (x.kind === 'pdf' ? '' : '<i class="dv" aria-hidden="true"></i>AI 보고서 생성') + '</em><span class="badge ' + (x.sent ? 'done">클라이언트 전달 완료' : 'state">OmicsPharm 검토 중') + '</span></div>' + files(x.files) + (x.req ? '<p class="rp-req"><em>재등록 요청 (' + ymd(x.req.at) + '):</em> ' + esc(x.req.note) + '</p>' : '') + '</div>';
+        return '<div class="rp-item"><div class="rp-ih"><b>' + nm(x) + '</b><em>' + ymd(x.at) + ' 등록</em><span class="badge ' + (x.sent ? 'done">클라이언트 전달 완료' : 'state">OmicsPharm 검토 중') + '</span></div>' + files(x.files) + (x.req ? '<p class="rp-req"><em>재등록 요청 (' + ymd(x.req.at) + '):</em> ' + esc(x.req.note) + '</p>' : '') + '</div>';
       }).reverse().join('') : '';
       if (mine.length && !fin && !ask) h += '<p class="rp-more">결과를 다시 보내야 하면 [문의하기]로 OmicsPharm에 알려 주세요.</p>';
       return h + '</section>';
     }
     // 전달 전 결과가 있으면 초록 머리 박스가 제목 역할 (분석파트너와 같게). 보고서 에이전트 라벨만 남김 (2026-10-29)
     if (raw.length) h = h.replace('<h3>결과보고서</h3>', '').replace('<div class="rp-h"></div>', ''); // 초록 머리 박스가 늘 보여서 제목은 뺌 (2026-10-29). 라벨도 없으면 빈 줄째 뺌
-    if (!raw.length) h += '<div class="rp-empty">분석파트너가 결과보고서를 등록하면 여기에 보여 드립니다.<br>AI 보고서 생성으로 올린 결과는 AI 초안(워드)도 함께 만들어집니다.' + (fin ? '' : '<span><button type="button" class="tbtn primary" data-rp="demo">데모: AI 보고서 생성으로 등록</button><button type="button" class="tbtn primary" data-rp="demo" data-k="pdf">데모: 완성 보고서로 등록</button></span>') + '</div>';
+    if (!fin && (!raw.length || ask)) h += aiCard(id); // 받은 결과가 없거나 재등록을 기다리는 동안 컨설턴트가 직접 생성
+    if (!raw.length) h += '<div class="rp-empty">분석파트너가 결과보고서를 등록하면 여기에 보여 드립니다.' + (fin ? '' : '<span><button type="button" class="tbtn primary" data-rp="demo" data-k="pdf">데모: 완성 보고서로 등록</button></span>') + '</div>';
     h += raw.map(function (x, i) {
       var step = x.sent ? 3 : x.pdf ? 2 : 1;
       var g = x.kind !== 'pdf' && x.by !== 'admin' && !x.sent ? x.gen || '' : ''; // AI 초안 생성 중·실패 (2026-11-26): 1단계 문구와 버튼만 바뀜
-      var pdfK = x.kind === 'pdf' && x.by !== 'admin', nm = F.repName(x.sent ? x.repN - 1 : rep.length), who = (x.by === 'admin' ? '컨설턴트 직접 수정<i class="dv" aria-hidden="true"></i>' : esc(partner(s.pick).org) + '<i class="dv" aria-hidden="true"></i>') + ymd(x.at) + (x.by === 'admin' ? ' 시작' : ' 등록') + (x.by === 'admin' ? '' : '<i class="dv" aria-hidden="true"></i>' + (pdfK ? '완성 보고서' : 'AI 보고서 생성'));
+      var pdfK = x.kind === 'pdf' && x.by !== 'admin', nm = F.repName(x.sent ? x.repN - 1 : rep.length), who = (x.by === 'admin' ? '컨설턴트 직접 수정<i class="dv" aria-hidden="true"></i>' : (pdfK ? esc(partner(s.pick).org) : '컨설턴트') + '<i class="dv" aria-hidden="true"></i>') + ymd(x.at) + (x.by === 'admin' ? ' 시작' : ' 등록') + (x.by === 'admin' ? '' : '<i class="dv" aria-hidden="true"></i>' + (pdfK ? '완성 보고서' : 'AI 보고서 생성'));
       // 2026-11-13 정보 줄을 항목 단위로 묶음: 줄바꿈돼도 '1차 결과보고서 전달 완료' 같은 항목이 쪼개지지 않고, 줄 앞뒤에 구분선이 남지 않음
       var mi = function (h) { return '<span class="mi">' + h.split('<i class="dv" aria-hidden="true"></i>').join('</span><span class="mi">') + '</span>'; };
       // 아직 전달 전인 결과는 분석파트너 등록 칸과 같은 초록 머리 박스 (2026-10-29)
@@ -912,9 +921,9 @@
         (x.by === 'admin' ? '<div class="rp-agent"><div class="rp-ah"><b>보고서 수정</b></div>' : '<div class="rp-agent"><div class="rp-ah"><img src="assets/common/ic-sparkle-fill.svg" alt=""><b>AI 보고서 초안</b><span class="badge ' + ({ ing: 'done">생성 중', file: 'red">생성 실패', srv: 'red">생성 실패' }[x.gen] || 'state">생성 완료') + '</span></div>') +
         '<ol class="rp-steps' + (g ? ' wait' : '') + '">' + // 생성 중·실패면 2~4단계 비활성 (2026-11-26)
           // 1단계: 초안(워드)을 내려받아 고친 뒤 PDF로 저장 → 2단계에서 PDF 등록. 고친 워드를 따로 올리는 [수정본 업로드]는 뺌 (2026-10-29)
-          (g ? '<li class="cur"><div><b>초안 검토, 수정</b><p class="rp-gen ' + g + '"><i class="rp-gi" aria-hidden="true"></i><span>' + GEN[g] + '</span></p>' + (g === 'ing' && !fin ? '<span class="rp-demo"><button type="button" class="tbtn xs primary" data-rp="gen" data-v="done">데모: 생성 완료</button><button type="button" class="tbtn xs primary" data-rp="gen" data-v="file">데모: 실패 (파일 문제)</button><button type="button" class="tbtn xs primary" data-rp="gen" data-v="srv">데모: 실패 (서버 오류)</button></span>' : '') + '</div><div class="rp-act">' + (g === 'ing' ? '<button type="button" class="btn" disabled>초안 생성 중</button>' : g === 'srv' ? '<button type="button" class="btn" data-rp="regen">다시 생성</button>' : ask || i < raw.length - 1 ? '<span class="rp-fn">재등록 요청함</span>' : '<button type="button" class="btn" data-rp="ask" data-why="file">결과 재등록 요청</button>') + '</div></li>'
+          (g ? '<li class="cur"><div><b>초안 검토, 수정</b><p class="rp-gen ' + g + '"><i class="rp-gi" aria-hidden="true"></i><span>' + GEN[g] + '</span></p>' + (g === 'ing' && !fin ? '<span class="rp-demo"><button type="button" class="tbtn xs primary" data-rp="gen" data-v="done">데모: 생성 완료</button><button type="button" class="tbtn xs primary" data-rp="gen" data-v="file">데모: 실패 (파일 문제)</button><button type="button" class="tbtn xs primary" data-rp="gen" data-v="srv">데모: 실패 (서버 오류)</button></span>' : '') + '</div><div class="rp-act">' + (g === 'ing' ? '<button type="button" class="btn" disabled>초안 생성 중</button>' : g === 'srv' ? '<button type="button" class="btn" data-rp="regen">다시 생성</button>' : '<label class="btn up">파일 다시 올리기<input type="file" multiple hidden data-rp-again accept="' + RP_ACC + '"></label>') + '</div></li>'
           : '<li class="' + (step > 1 ? 'done' : 'cur') + '"><div><b>' + (x.by === 'admin' ? '보고서 수정' : '초안 검토, 수정') + '</b><p>' + (x.by === 'admin' ? '지난 보고서 원본을 내려받아 고친 뒤 저장해 주세요.' : '초안을 내려받아 검토하고 고친 뒤 저장해 주세요.') + '</p></div><div class="rp-act"><button type="button" class="btn" data-rp="dl">' + esc(x.ai).replace(/_/g, '_<wbr>') + '</button></div></li>') +
-          '<li class="' + (step > 2 ? 'done' : step === 2 ? 'cur' : '') + '"><div><b>최종 보고서 등록</b><p>클라이언트에게 전달할 최종본은 PDF 또는 워드(DOCX)로 올려 주세요.</p></div><div class="rp-act">' + (x.sent ? (x.pdf ? '<span class="rp-fn">' + esc(x.pdf) + '</span>' : '') : '<div class="rp-upf"><span class="fn' + (x.pdf ? ' on' : '') + '">' + esc(x.pdf || '선택된 파일 없음') + '</span>' + (g ? '<button type="button" class="btn" disabled>파일 선택</button>' : '<label class="btn up">파일 선택<input type="file" accept=".pdf,.docx" hidden data-rp-file="pdf"></label>') + '</div>') + '</div></li>' + // PDF 등록: 파일 업로드 컴포넌트 (2026-10-29)
+          '<li class="' + (step > 2 ? 'done' : step === 2 ? 'cur' : '') + '"><div><b>최종 보고서 등록</b><p>클라이언트에게 전달할 최종본은 PDF 또는 워드(DOCX)로 올려 주세요. 여러 개 올릴 수 있습니다.</p>' + (finL(x).length ? '<ul class="rp-xl">' + finL(x).map(function (n, j) { return '<li><span>' + esc(n) + '</span>' + (x.sent ? '' : '<button type="button" class="rp-x op-fx" data-rp="rmfin" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button>') + '</li>'; }).join('') + '</ul>' : '') + '</div><div class="rp-act">' + (x.sent ? '' : g ? '<button type="button" class="btn" disabled>파일 선택</button>' : '<label class="btn up">파일 선택<input type="file" multiple accept=".pdf,.docx" hidden data-rp-file="pdf"></label>') + '</div></li>' + // PDF 등록: 파일 업로드 컴포넌트 (2026-10-29)
           // 추가 파일 (선택, 형식 상관없이): 클라이언트가 Raw data 등 추가 자료를 요청한 경우 PDF와 함께 전달 (2026-10-29)
           (x.sent && !(x.extra || []).length ? '' : '<li class="' + (step > 2 ? 'done' : '') + '"><div><b>추가 파일 (선택)</b><p>Raw data 등 함께 보낼 파일이 있으면 올려 주세요. 형식 상관없이 여러 개</p>' + ((x.extra || []).length ? '<ul class="rp-xl">' + x.extra.map(function (n, j) { return '<li><span>' + esc(n) + '</span>' + (x.sent ? '' : '<button type="button" class="rp-x op-fx" data-rp="rmextra" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button>') + '</li>'; }).join('') + '</ul>' : '') + '</div><div class="rp-act">' + (x.sent ? '' : g ? '<button type="button" class="btn" disabled>파일 선택</button>' : '<label class="btn up">파일 선택<input type="file" multiple hidden data-rp-extra></label>') + '</div></li>') +
           '<li class="' + (step > 2 ? 'done' : '') + '"><div><b>클라이언트에 전달</b><p>전달하면 클라이언트 결과보고서에 등록되고 알림이 갑니다. (' + F.repName(x.sent ? x.repN - 1 : rep.length) + ')</p></div><div class="rp-act">' + (x.sent ? '<span class="rp-fn">' + ymd(x.sent) + ' 전달</span>' : '<button type="button" class="btn primary" data-rp="send"' + (x.pdf ? '' : ' disabled') + '>클라이언트에 전달</button>') + '</div></li>' +
@@ -948,9 +957,9 @@
       return;
     }
     if (t.matches('[data-rp-pdf]')) {
-      var f0 = t.files[0]; t.value = ''; if (!f0) return;
-      if (!/\.(pdf|docx)$/i.test(f0.name)) { OP.toast('PDF, 워드(DOCX) 파일만 올릴 수 있습니다. 다른 형식은 [AI 보고서 생성]으로 올려 주세요.'); return; }
-      (RP_PDF[id] = RP_PDF[id] || {})[t.dataset.rpPdf] = f0.name; if (F.repRedraw) F.repRedraw();
+      var pk = t.dataset.rpPdf, pn = names(t), pg = pn.filter(function (v) { return RP_DOC.test(v); }); if (!pn.length) return;
+      if (pg.length < pn.length) OP.toast('PDF, 워드(DOCX) 파일만 올릴 수 있습니다.');
+      var po = RP_PDF[id] = RP_PDF[id] || {}; po[pk] = addU(po[pk], pg); if (F.repRedraw) F.repRedraw();
       return;
     }
     if (t.matches('[data-rp-pick]')) {
@@ -962,8 +971,18 @@
       if (F.repRedraw) F.repRedraw();
       return;
     }
-    if (t.matches('[data-rp-file=pdf]') && t.files[0] && !/\.(pdf|docx)$/i.test(t.files[0].name)) { t.value = ''; OP.toast('PDF, 워드(DOCX) 파일만 올릴 수 있습니다.'); return; }
-    if (t.matches('[data-rp-file]') && t.files[0]) { var i = +t.closest('[data-rp-i]').dataset.rpI; F.repSet(id, i, t.dataset.rpFile, t.files[0].name); OP.toast(t.dataset.rpFile === 'pdf' ? '최종 보고서를 등록했습니다.' : '수정본을 올렸습니다.'); if (F.repRedraw) F.repRedraw(); }
+    if (t.matches('[data-rp-file]')) {
+      var i = +t.closest('[data-rp-i]').dataset.rpI, fn = names(t), fg = fn.filter(function (v) { return RP_DOC.test(v); }); if (!fn.length) return;
+      if (fg.length) F.repSet(id, i, 'pdf', addU(finL(state(id).raw[i]), fg));
+      OP.toast(fg.length < fn.length ? 'PDF, 워드(DOCX) 파일만 올릴 수 있습니다.' : '최종 보고서를 등록했습니다.'); if (F.repRedraw) F.repRedraw(); return;
+    }
+    // AI 초안 생성 실패(파일 문제): 파일을 다시 올리면 바로 다시 생성 (2026-12-30)
+    if (t.matches('[data-rp-again]')) {
+      var gi = +t.closest('[data-rp-i]').dataset.rpI, gn = addU([], names(t)); if (!gn.length) return;
+      if (!gn.every(function (v) { return RP_EXT.test(v); })) { OP.toast('올릴 수 없는 파일 형식입니다. 분석 데이터 파일을 올려 주세요.'); return; }
+      if (gn.length > RP_MAX) { OP.toast('파일은 최대 ' + RP_MAX + '개까지 올릴 수 있습니다.'); return; }
+      F.repSet(id, gi, 'files', gn); F.repGen(id, gi, 'ing'); OP.toast('AI 보고서 초안을 다시 생성합니다.'); if (F.repRedraw) F.repRedraw();
+    }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rp]'); if (!b) return;
@@ -971,23 +990,24 @@
     if (a === 'rm') { RP_FILES[id].splice(+b.dataset.j, 1); RP_ERR[id] = false; if (F.repRedraw) F.repRedraw(); return; }
     if (a === 'rmextra') { var xl = (state(id).raw[i].extra || []).slice(); xl.splice(+b.dataset.j, 1); F.repSet(id, i, 'extra', xl); if (F.repRedraw) F.repRedraw(); return; }
     if (a === 'rmex') { RP_PDF[id].ex.splice(+b.dataset.j, 1); if (F.repRedraw) F.repRedraw(); return; }
-    if (a === 'rmpdf') { delete (RP_PDF[id] || {})[b.dataset.k]; if (F.repRedraw) F.repRedraw(); return; }
+    if (a === 'rmfin') { var fl0 = finL(state(id).raw[i]).slice(); fl0.splice(+b.dataset.j, 1); F.repSet(id, i, 'pdf', fl0.length ? fl0 : ''); if (F.repRedraw) F.repRedraw(); return; }
+    if (a === 'rmpdf') { RP_PDF[id][b.dataset.k].splice(+b.dataset.j, 1); if (F.repRedraw) F.repRedraw(); return; }
     if (a === 'raw') {
       var aiK = b.dataset.k === 'ai', L = aiK ? RP_FILES[id] || [] : pdfL(id); if (!L.length) return;
       var as = F.repName((state(id).rep || []).length) + '로';
-      F.ask({ title: aiK ? 'AI 보고서를 생성할까요?' : '결과보고서를 등록할까요?', desc: aiK ? '선택한 파일 ' + L.length + '개로 AI가 결과보고서를 만들어 ' + as + ' 제출합니다. 제출한 뒤에는 파일을 바꾸거나 추가할 수 없으며, OmicsPharm이 검토해 클라이언트에게 전달합니다.' : '선택한 파일 ' + L.length + '개를 ' + as + ' 제출합니다. 제출한 뒤에는 파일을 바꾸거나 추가할 수 없으며, OmicsPharm이 확인해 클라이언트에게 전달합니다.', label: false, yes: '등록하기' }, function () {
-        F.repRaw(id, L.slice(), aiK ? 'ai' : 'pdf', aiK ? null : pdfLab(id)); RP_FILES[id] = []; RP_PDF[id] = {}; OP.toast(aiK ? 'AI 보고서 생성을 요청했습니다. OmicsPharm이 검토 후 클라이언트에게 전달합니다.' : '결과보고서를 등록했습니다. OmicsPharm이 확인 후 클라이언트에게 전달합니다.'); if (F.repRedraw) F.repRedraw();
+      F.ask({ title: aiK ? 'AI 보고서를 생성할까요?' : '결과보고서를 등록할까요?', desc: aiK ? '선택한 파일 ' + L.length + '개로 보고서 초안(워드)을 만듭니다. 생성을 시작하면 파일을 바꾸거나 추가할 수 없으며, 완료되면 알림으로 알려드립니다.' : '선택한 파일 ' + L.length + '개를 ' + as + ' 제출합니다. 제출한 뒤에는 파일을 바꾸거나 추가할 수 없으며, OmicsPharm이 확인해 클라이언트에게 전달합니다.', label: false, yes: aiK ? '생성하기' : '등록하기' }, function () {
+        F.repRaw(id, L.slice(), aiK ? 'ai' : 'pdf', aiK ? null : pdfLab(id)); RP_FILES[id] = []; RP_PDF[id] = {}; OP.toast(aiK ? 'AI 보고서 초안을 생성하고 있습니다. 완료되면 알림으로 알려드립니다.' : '결과보고서를 등록했습니다. OmicsPharm이 확인 후 클라이언트에게 전달합니다.'); if (F.repRedraw) F.repRedraw();
       });
       return;
     }
     if (a === 'gen') { F.repGen(id, i, b.dataset.v); OP.toast({ done: '데모: AI 보고서 초안이 생성되었습니다.', file: '데모: 파일 문제로 AI 보고서 초안을 생성하지 못했습니다.', srv: '데모: 서버 오류로 AI 보고서 초안을 생성하지 못했습니다.' }[b.dataset.v]); if (F.repRedraw) F.repRedraw(); return; }
     if (a === 'regen') { F.repGen(id, i, 'ing'); OP.toast('AI 보고서 초안을 다시 생성합니다.'); if (F.repRedraw) F.repRedraw(); return; }
-    if (a === 'demo') { var pk = b.dataset.k === 'pdf'; F.repRaw(id, pk ? ['분석결과보고서_국문_v1.pdf', '분석결과보고서_영문_v1.pdf'] : ['RawData_' + String(id).replace(/^PRJ-/, '') + '.xlsx', '분석결과_정리.txt'], pk ? 'pdf' : 'ai'); OP.toast(pk ? '데모: 분석파트너가 완성 보고서를 등록했습니다.' : '데모: 분석파트너가 AI 보고서 생성으로 등록했습니다. AI 보고서 초안을 생성하고 있습니다.'); if (F.repRedraw) F.repRedraw(); }
+    if (a === 'demo') { F.repRaw(id, ['분석결과보고서_국문_v1.pdf', '분석결과보고서_영문_v1.pdf'], 'pdf'); OP.toast('데모: 분석파트너가 완성 보고서를 등록했습니다.'); if (F.repRedraw) F.repRedraw(); }
     if (a === 'file') { OP.toast('데모: ' + b.dataset.name + ' 파일이 내려받아집니다.'); return; } // 누르면 다운로드 (2026-10-29)
     if (a === 'dl') OP.toast('데모: 보고서 워드 파일이 내려받아집니다.');
     if (a === 'undo') { F.repUndo(id, i); OP.toast('직접 수정을 취소했습니다.'); if (F.repRedraw) F.repRedraw(); return; }
     if (a === 'self') { F.repSelf(id); OP.toast('보고서 수정 항목을 만들었습니다. 고친 보고서를 등록해 전달해주세요.'); if (F.repRedraw) F.repRedraw(); }
-    if (a === 'ask') F.ask({ title: '분석파트너에게 결과 재등록을 요청할까요?', desc: partner(state(id).pick).org + '에 알림이 가고, 분석파트너 화면에 결과 등록 칸이 다시 열립니다.', label: '요청 내용', ph: '예) 클라이언트가 원본 데이터(Raw data) 파일을 추가로 요청했습니다. 올려 주세요.', value: b.dataset.why === 'file' ? '등록하신 파일로 AI 보고서를 생성할 수 없습니다. 파일을 확인 후 다시 올려 주세요.' : (F.cReqOpen(state(id)) || {}).note ? '클라이언트 요청: ' + F.cReqOpen(state(id)).note : '', required: true, yes: '요청하기' }, function (v) { F.repAsk(id, v); OP.toast('분석파트너에게 결과 재등록을 요청했습니다.'); if (F.repRedraw) F.repRedraw(); });
+    if (a === 'ask') F.ask({ title: '분석파트너에게 결과 재등록을 요청할까요?', desc: partner(state(id).pick).org + '에 알림이 가고, 분석파트너 화면에 결과 등록 칸이 다시 열립니다.', label: '요청 내용', ph: '예) 클라이언트가 원본 데이터(Raw data) 파일을 추가로 요청했습니다. 올려 주세요.', value: (F.cReqOpen(state(id)) || {}).note ? '클라이언트 요청: ' + F.cReqOpen(state(id)).note : '', required: true, yes: '요청하기' }, function (v) { F.repAsk(id, v); OP.toast('분석파트너에게 결과 재등록을 요청했습니다.'); if (F.repRedraw) F.repRedraw(); });
     // 2차부터는 변경 내용 필수: 차수 이름만으로는 추가 자료인지 수정인지 알 수 없어서 클라이언트 화면에 '변경 내용'으로 보임 (2026-10-29)
     var nx = (state(id).rep || []).length;
     if (a === 'send') F.ask({ title: F.repName(nx) + '를 클라이언트에게 전달할까요?', desc: '등록한 보고서가 클라이언트 결과보고서에 등록되고 알림이 갑니다.', label: nx ? '변경 내용 (클라이언트에게 보임)' : '클라이언트에게 남길 메모 (선택)', ph: nx ? '예) 요청하신 Raw data 파일을 추가했습니다.' : '예) 분석 결과 요약을 첫 장에 정리했습니다.', required: !!nx, yes: '전달하기' }, function (v) { F.repSend(id, i, v); OP.toast('클라이언트에게 결과보고서를 전달했습니다.'); if (F.repRedraw) F.repRedraw(); });

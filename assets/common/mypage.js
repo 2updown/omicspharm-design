@@ -6,11 +6,14 @@
 // 마이페이지 기본 디자인 = 화이트 + 카드 없음 (2026-10-21 확정). 예전 회색+카드 디자인은 ?ui=gray 로 볼 수 있게 보관 (git 태그 mypage-gray-20261021)
 // 모바일도 화이트 (2026-10-23). 화면 폭과 관계없이 붙여서 창 크기를 바꿔도 디자인이 그대로 (전에는 처음 열 때 폭으로만 정해서 모바일→PC로 늘리면 예전 디자인이 나왔음)
 // 화이트로 확정 (2026-10-26). 비교용: 주소에 ?ui=gray가 있는 화면에서만 2026-10-21 이전 회색+카드 디자인 (다른 화면으로 가면 다시 화이트). git 태그 mypage-gray-20261021
+// 2026-12-30 오픈에서 AI Agent 제외: 버튼(왼쪽 메뉴·모바일)을 숨기고 주소로 들어와도 대시보드로. 다시 열 때 true로 (확인용: ?aiagent=1)
+var OP_AI_ON = false || /[?&]aiagent=1\b/.test(location.search);
 var OP_UI_GRAY = /[?&]ui=gray\b/.test(location.search);
 try { sessionStorage.removeItem('op.ui'); } catch (e) {} // 잠시 '계속 유지'로 했을 때 남은 값 정리
 if (!OP_UI_GRAY && !/mypage-ai\.html/.test(location.pathname)) document.documentElement.classList.add('ui-white');
 // 2026-11-12 AI Agent는 PC 전용: 모바일·태블릿(960 이하)에서 주소로 바로 들어와도 대시보드로 돌려보내고 같은 안내 (버튼은 OP.openAI에서 토스트)
-if (/mypage-ai\.html/.test(location.pathname) && !/[?&]embed=/.test(location.search) && window.matchMedia('(max-width:960px)').matches) {
+if (/mypage-ai\.html/.test(location.pathname) && !OP_AI_ON && !/[?&]embed=/.test(location.search)) location.replace('mypage.html');
+else if (/mypage-ai\.html/.test(location.pathname) && !/[?&]embed=/.test(location.search) && window.matchMedia('(max-width:960px)').matches) {
   OP.flash('AI Agent는 PC에서 이용할 수 있습니다.\n모바일 버전은 준비 중입니다.'); location.replace('mypage.html');
 }
 // 상단 (2026-10-23 시안 C를 기본으로): '마이페이지' 제목 줄 없앰 → 본문 맨 위에 메뉴 이름, 왼쪽 메뉴 아래에 AI Agent 카드·역할별 바로가기
@@ -268,6 +271,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
   })();
   // AI Agent 띄우기 (2026-10-21: 전체 화면 페이지보다 지금 화면 위에 띄우는 쪽으로). 내용은 mypage-ai.html을 그대로 iframe으로
   OP.openAI = function (mode, opts) {
+    if (!OP_AI_ON) return;
     // 모바일·태블릿(960 이하)은 아직 지원 안 함 (2026-11-04): 버튼에 'PC 전용' 배지 + 누르면 안내 토스트
     if (window.matchMedia('(max-width:960px)').matches) { if (!(opts && opts.restore)) OP.toast('AI Agent는 PC에서 이용할 수 있습니다.\n모바일 버전은 준비 중입니다.'); return; }
     // 2026-10-26 D안(inline = 마이페이지 본문 칸) 확정. overlay·under·panel은 ?ai= 비교용
@@ -332,8 +336,8 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
       var main = s.role === 'client' ? '<a class="pbtn pri" href="omicspharm-register.html">프로젝트 의뢰하기</a>'
         : s.role === 'partner' ? (OP.partnerVerified() ? '<a class="pbtn pri" href="projects.html">프로젝트 찾기</a>' : '<a class="pbtn pri" href="mypage-verify.html">파트너 인증하기</a>')
         : (function () { var n = OP.flow ? OP.flow.requests().filter(function (r) { var x = OP.flow.state(r.id); return x.st === 'review' && !x.ok; }).length : 0; return '<a class="pbtn pri" href="mypage-request.html' + (n ? '?stage=' + encodeURIComponent('의뢰접수') : '') + '">' + (n ? '의뢰 접수 ' + n + '건 확인' : '프로젝트 관리') + '</a>'; })();
-      ph0.insertAdjacentHTML('beforeend', '<div class="ph-acts"><button type="button" class="pbtn ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt="">AI Agent에게 물어보기<span class="beta">beta</span></button>' + main + '</div>');
-      ph0.querySelector('[data-ph-ai]').addEventListener('click', function () { OP.openAI(); });
+      ph0.insertAdjacentHTML('beforeend', '<div class="ph-acts">' + (OP_AI_ON ? '<button type="button" class="pbtn ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt="">AI Agent에게 물어보기<span class="beta">beta</span></button>' : '') + main + '</div>');
+      if (OP_AI_ON) ph0.querySelector('[data-ph-ai]').addEventListener('click', function () { OP.openAI(); });
     }
     if (side) {
       var n = D.unread();
@@ -374,7 +378,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
             // 분석파트너만 기관 인증 여부
             (s.role === 'partner' ? '<span class="op-vchip' + (OP.partnerVerified() ? ' ok">인증 완료' : '">미인증') + '</span>' : '') + '</span>' +
           '<b>' + esc(name) + ' 님</b><span>(' + esc(s.email) + ')</span>' + (org ? '<span>' + esc(org) + '</span>' : '') + '</div>' +
-        (HC ? '<button type="button" class="side-ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt=""><span><b>AI Agent</b><em>beta</em></span></button>' : '') + '<nav class="menu" aria-label="마이페이지 메뉴">' + html + '</nav>'; // AI Agent 버튼은 메뉴 위 (2026-10-23, 정식 진입점) · // 이름은 'AI Agent' (사이드 폭에 맞춰 2026-10-24 줄임) · 메뉴 → AI Agent (역할별 바로가기 버튼은 2026-10-23 뺌 — 클라이언트만 필요해서)
+        (HC && OP_AI_ON ? '<button type="button" class="side-ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt=""><span><b>AI Agent</b><em>beta</em></span></button>' : '') + '<nav class="menu" aria-label="마이페이지 메뉴">' + html + '</nav>'; // AI Agent 버튼은 메뉴 위 (2026-10-23, 정식 진입점) · // 이름은 'AI Agent' (사이드 폭에 맞춰 2026-10-24 줄임) · 메뉴 → AI Agent (역할별 바로가기 버튼은 2026-10-23 뺌 — 클라이언트만 필요해서)
       if (HC) {
         // 본문 맨 위에 지금 메뉴 이름을 큰 제목으로 (간격은 조정 예정)
         var lab = document.body.dataset.mtitle || (MENU.filter(function (m) { return m[0] === key; })[0] || [])[1] || '마이페이지', mn = document.querySelector('.main'); // data-mtitle: 메뉴 이름과 다른 화면 제목 (예: 회원 탈퇴)
@@ -434,7 +438,7 @@ if (!/[?&]head=a\b/.test(location.search) && document.documentElement.classList.
           return '<a href="' + href + '"' + (m[2] === '#' ? ' data-soon="' + m[1] + '"' : '') + (m[0] === key ? ' class="on" aria-current="page"' : '') + '>' + m[1] + (side.querySelector('a[href="' + href + '"] .nb') ? NB : '') + '</a>';
         }).join('');
         // '‹ 마이페이지'와 탭을 한 덩어리로 (등장 효과도 같이). site.js 등장 효과에서 빼고 여기서 직접 붙임
-        ph.insertAdjacentHTML(dash ? 'beforeend' : 'afterbegin', '<div class="m-head op-enter" data-op-skip-enter>' + (dash ? '<button type="button" class="m-ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt=""><b>AI Agent</b><em>PC 전용</em></button>' : '<a class="m-back" href="mypage.html"><img src="assets/detail/ic-caret-left.svg" alt="">마이페이지</a>') +
+        ph.insertAdjacentHTML(dash ? 'beforeend' : 'afterbegin', '<div class="m-head op-enter" data-op-skip-enter>' + (dash ? !OP_AI_ON ? '' : '<button type="button" class="m-ai" data-ph-ai><img src="assets/common/ic-sparkle-fill.svg" alt=""><b>AI Agent</b><em>PC 전용</em></button>' : '<a class="m-back" href="mypage.html"><img src="assets/detail/ic-caret-left.svg" alt="">마이페이지</a>') +
           '<nav class="m-tabs" aria-label="마이페이지 메뉴"><div>' + tabs + '</div></nav></div>');
         var mai = ph.querySelector('.m-ai'); if (mai) mai.addEventListener('click', function () { OP.openAI(); });
         var mt = document.querySelector('.m-tabs > div'), on = mt.querySelector('.on');

@@ -695,6 +695,7 @@ span.tbtn { cursor:default; }
 .pager button:disabled { opacity:.4; cursor:default; }
 .pager img { width:20px; height:20px; }
 .rp-xl { display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+@media (max-width:640px) { .rp-steps .rp-xl li { flex-direction:row !important; align-items:center !important; } .rp-xl li span { min-width:0; overflow-wrap:anywhere; } } /* 파일 이름과 X는 모바일에서도 한 줄 (2026-12-30) */
 .rp-steps .rp-xl li { counter-increment:none; display:flex; align-items:center; justify-content:flex-start; gap:6px; padding:0; border:0; font-size:13px; color:#000; list-style:none; }
 /* .rp-xl .rp-x = 공통 .op-fx 20px */
 /* 관리 화면 탭 = 프로젝트 관리 밑줄 탭과 같은 모양 (2026-10-29) */
