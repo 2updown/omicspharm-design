@@ -871,7 +871,7 @@
           return '<div class="r"><b>' + k[1] + '</b><div><div class="rp-exw"><div class="row"><label class="btn up">파일 선택<input type="file" multiple accept=".pdf,.docx" hidden data-rp-pdf="' + k[0] + '"></label>' + (L.length ? '' : '<span class="fn">선택된 파일 없음</span>') + '</div>' +
             L.map(function (n, j) { return '<div class="row"><span class="fn on">' + esc(n) + '</span><button type="button" class="rp-x op-fx" data-rp="rmpdf" data-k="' + k[0] + '" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></div>'; }).join('') + '</div></div></div>'; }).join('') +
           // 2차부터: 추가 자료는 형식이 제각각이라 '추가 파일' 행 (형식 상관없이 여러 개, 2026-10-29)
-          (mine.length ? '<div class="r"><b>추가 파일</b><div><div class="rp-exw"><div class="row"><label class="btn up">파일 선택<input type="file" multiple hidden data-rp-ex></label>' + ((RP_PDF[id] || {}).ex && RP_PDF[id].ex.length ? '' : '<span class="fn">형식 상관없이 여러 개</span>') + '</div>' +
+          (mine.length ? '<div class="r"><b>추가 파일</b><div><div class="rp-exw"><div class="row"><label class="btn up">파일 선택<input type="file" multiple hidden data-rp-ex></label></div>' +
             ((RP_PDF[id] || {}).ex || []).map(function (n, j) { return '<div class="row"><span class="fn on">' + esc(n) + '</span><button type="button" class="rp-x op-fx" data-rp="rmex" data-j="' + j + '" aria-label="' + esc(n) + ' 빼기"></button></div>'; }).join('') + '</div></div></div>' : '') + '</div>' +
         '<div class="rp-up-go"><button type="button" class="btn primary" data-rp="raw"' + (pdfL(id).length ? '' : ' disabled') + '>제출하기</button></div></div></div>';
       // 이름은 클라이언트가 받는 차수 기준 (컨설턴트 직접 수정도 한 차수로 셈, 2026-10-29)
