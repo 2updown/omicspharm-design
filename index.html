@@ -123,7 +123,7 @@
   .feat-tab .tt { white-space:nowrap; }
   .ftag { flex:none; padding:0 8px; border-radius:8px; font-size:12px; font-weight:500; line-height:22px; }
   .ftag.beta { background:var(--teal-50); color:var(--teal-700); }
-  .ftag.soon { background:#eee9ff; color:#8635f6; } /* DS badge_basic tertiary violet */
+  .ftag.soon, .ftag.hitl { background:#eee9ff; color:#8635f6; } /* DS badge_basic tertiary violet */
   /* Features 시안 2 (2026-11-05, Figma 2346:31548): 카드 4개 그리드가 기본. 예전 탭형은 index.html?feat=1 에서만 */
   .feat-bento { display:flex; flex-direction:column; gap:12px; width:var(--wrap); max-width:100%; }
   .feat-box { display:none; } .feat1 .feat-box { display:block; } .feat1 .feat-bento { display:none; }
@@ -141,7 +141,7 @@
   .fb .t .ic { width:24px; height:24px; color:#000; }
   .fb .fh p { font-size:16px; line-height:22px; color:#5b617a; }
   .fb .ftag { padding:2px 8px; line-height:18px; letter-spacing:-.12px; color:#fff; }
-  .fb .ftag.beta { background:#0065f4; } .fb .ftag.soon { background:#8635f6; } /* DS badge_basic fill blue / violet */
+  .fb .ftag.beta { background:#0065f4; } .fb .ftag.soon, .fb .ftag.hitl { background:#8635f6; } /* DS badge_basic fill blue / violet */
   .feat-tab.on .t { color:var(--teal-600); }
   .feat-tab.on .d { color:var(--black); }
   .feat-tab:not(.on):hover { color:var(--gray-500); }
@@ -491,29 +491,29 @@
   <div class="sec-head">
     <div class="eyebrow">Features</div>
     <h2>의뢰부터 결과 해석까지,<br>Agentic AI가 함께합니다.</h2>
-    <p class="desc">적합한 분석 파트너 매칭, 결과 보고서 작성과 해석, 궁금한 점에 대한 상담까지 <br>OmicsPharm의 AI가 오믹스 분석의 모든 단계를 지원합니다.</p>
+    <p class="desc">상담과 파트너 매칭부터 보고서 작성, 결과 해석까지 <br>복잡한 오믹스 분석, OmicsPharm의 AI로 쉽게 해결해 나가세요.</p>
   </div>
   <div class="feat-box">
     <div class="feat-in">
       <div class="feat-tw" id="featTw"><div class="feat-tabs" role="tablist">
-        <button class="feat-tab on" role="tab" data-img="assets/main/features/tab/support.png"><span class="t"><span class="ic" style="--src:url(assets/main/ic-chats.svg?v=2)"></span><span class="tt">AI Customer Support</span></span><span class="d">프로젝트 의뢰부터 진행 상황까지<br>궁금한 점을 AI 챗봇이 언제든<br>빠르게 안내합니다.</span></button>
-        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/report.png?v=2"><span class="t"><span class="ic" style="--src:url(assets/main/ic-file-text.svg?v=2)"></span><span class="tt">AI 기반 보고서 작성</span><span class="ftag soon">Coming soon</span></span><span class="d">분석 결과를 바탕으로 AI가<br>보고서 초안을 작성하고 필요한<br>부분은 바로 수정할 수 있습니다.</span></button>
-        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/matching.png?v=20261211"><span class="t"><span class="ic" style="--src:url(assets/main/ic-sparkle.svg)"></span><span class="tt">AI 파트너 매칭</span><span class="ftag soon">Coming soon</span></span><span class="d">프로젝트의 분석 분야와 요구사항을<br>바탕으로 적합한 분석 파트너를<br>AI로 빠르게 추천합니다.</span></button>
-        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/interpret.png"><span class="t"><span class="ic" style="--src:url(assets/main/ic-list-magnifying-glass.svg)"></span><span class="tt">AI 기반 결과 해석</span><span class="ftag soon">Coming soon</span></span><span class="d">기존 분석 결과를 검색·비교해<br>결과가 의미하는 바를<br>쉽게 해석할 수 있도록 돕습니다.</span></button>
+        <button class="feat-tab on" role="tab" data-img="assets/main/features/tab/support.png"><span class="t"><span class="ic" style="--src:url(assets/main/ic-chats.svg?v=2)"></span><span class="tt">AI 고객 상담</span></span><span class="d">서비스 소개부터<br>프로젝트 의뢰, 견적 문의까지<br>궁금한 점을 AI 챗봇이<br>24시간 실시간으로 답해드립니다.</span></button>
+        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/report.png?v=2"><span class="t"><span class="ic" style="--src:url(assets/main/ic-file-text.svg?v=2)"></span><span class="tt">AI 보고서 작성</span><span class="ftag hitl">Human-in-the-loop</span></span><span class="d">분석 데이터를 바탕으로<br>AI가 보고서 초안을 작성하고<br>전문 연구자가 검증해<br>믿을 수 있는 보고서로 완성합니다.</span></button>
+        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/matching.png?v=20261211"><span class="t"><span class="ic" style="--src:url(assets/main/ic-sparkle.svg)"></span><span class="tt">AI 파트너 매칭</span><span class="ftag hitl">Human-in-the-loop</span></span><span class="d">분석 분야와 요구사항에 맞춰<br>AI가 파트너 후보군을 찾고<br>숙련된 컨설턴트가 검증해<br>최적의 파트너를 추천합니다.</span></button>
+        <button class="feat-tab" role="tab" data-img="assets/main/features/tab/interpret.png"><span class="t"><span class="ic" style="--src:url(assets/main/ic-list-magnifying-glass.svg)"></span><span class="tt">AI 분석 결과 해석</span><span class="ftag soon">Coming soon</span></span><span class="d">기존 분석 결과를 검색·비교해<br>데이터가 의미하는 바를<br>과학적 근거와 함께<br>쉽게 풀어드립니다.</span></button>
       </div></div>
       <p class="feat-desc" id="featDesc" aria-live="polite"></p><!-- 모바일: 고른 항목 설명만 -->
-      <div class="feat-view"><div class="screen"><img id="featImg" src="assets/main/features/tab/support.png" alt="AI Customer Support 화면 예시"></div></div>
+      <div class="feat-view"><div class="screen"><img id="featImg" src="assets/main/features/tab/support.png" alt="AI 고객 상담 화면 예시"></div></div>
     </div>
   </div>
   <!-- 시안 2 (2026-11-05, Figma 2346:31548): 카드 그리드가 기본. 위 탭형(예전)은 ?feat=1 일 때만 -->
   <div class="feat-bento">
     <div class="fb-row">
-      <div class="fb interpret"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-list-magnifying-glass.svg)"></span>AI 기반 결과 해석<span class="ftag soon">Coming soon</span></div><p>기존 분석 결과를 검색·비교해 결과가 의미하는 바를 쉽게 해석할 수 있도록 돕습니다.</p></div><img src="assets/main/features/bento/interpret.png?v=3" alt="AI 기반 결과 해석 화면 예시"></div>
-      <div class="fb support"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-chats.svg?v=2)"></span>AI Customer Support</div><p>프로젝트 의뢰부터 진행 상황까지 궁금한 점을 AI 챗봇이 언제든 <br>빠르게 안내합니다.</p></div><img src="assets/main/features/bento/support.png?v=2" alt="AI 상담 챗봇 화면 예시"></div>
+      <div class="fb interpret"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-list-magnifying-glass.svg)"></span>AI 분석 결과 해석<span class="ftag soon">Coming soon</span></div><p>기존 분석 결과를 검색·비교해 데이터가 의미하는 바를 과학적 근거와 함께 쉽게 풀어드립니다.</p></div><img src="assets/main/features/bento/interpret.png?v=3" alt="AI 분석 결과 해석 화면 예시"></div>
+      <div class="fb support"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-chats.svg?v=2)"></span>AI 고객 상담</div><p>서비스 소개부터 프로젝트 의뢰, 견적 문의까지 궁금한 점을 AI 챗봇이 <br>24시간 실시간으로 답해드립니다.</p></div><img src="assets/main/features/bento/support.png?v=2" alt="AI 상담 챗봇 화면 예시"></div>
     </div>
     <div class="fb-row">
-      <div class="fb report"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-file-text.svg?v=2)"></span>AI 기반 보고서 작성<span class="ftag soon">Coming soon</span></div><p>분석 결과를 바탕으로 AI가 보고서 초안을 작성하고 필요한 부분은 바로 수정할 수 있습니다.</p></div><img src="assets/main/features/bento/report.png?v=2" alt="AI 보고서 생성 화면 예시"></div>
-      <div class="fb matching"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-sparkle.svg)"></span>AI 파트너 매칭<span class="ftag soon">Coming soon</span></div><p>프로젝트의 분석 분야와 요구사항을 바탕으로 적합한 분석 파트너를 AI로 빠르게 추천합니다.</p></div><img src="assets/main/features/bento/matching.png?v=3" alt="AI 분석파트너 매칭 화면 예시"></div>
+      <div class="fb report"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-file-text.svg?v=2)"></span>AI 보고서 작성<span class="ftag hitl">Human-in-the-loop</span></div><p>분석 데이터를 바탕으로 AI가 보고서 초안을 작성하고 전문 연구자가 검증해 믿을 수 있는 보고서로 완성합니다.</p></div><img src="assets/main/features/bento/report.png?v=2" alt="AI 보고서 생성 화면 예시"></div>
+      <div class="fb matching"><div class="fh"><div class="t"><span class="ic" style="--src:url(assets/main/ic-sparkle.svg)"></span>AI 파트너 매칭<span class="ftag hitl">Human-in-the-loop</span></div><p>분석 분야와 요구사항에 맞춰 AI가 파트너 후보군을 찾고 숙련된 컨설턴트가 검증해 최적의 파트너를 추천합니다.</p></div><img src="assets/main/features/bento/matching.png?v=3" alt="AI 분석파트너 매칭 화면 예시"></div>
     </div>
   </div>
 </section>
